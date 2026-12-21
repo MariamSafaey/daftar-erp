@@ -4,7 +4,7 @@ This is the API half of Daftar ERP. The project overview, the screenshots and th
 
 A single-tenant ERP API for a company that runs branches, warehouses, staff, a catalogue, stock, sales, payments and approvals. ASP.NET Core 9, Clean Architecture, SQL Server, Redis, RabbitMQ, SignalR and Hangfire.
 
-![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-290%20methods-2ea44f)
+![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-295%20passing-2ea44f)
 
 ## What it does
 
@@ -66,7 +66,7 @@ dotnet restore
 dotnet run --project src/Erp.Api
 ```
 
-`appsettings.Development.json` points the database at the EF in-memory provider and turns Redis and RabbitMQ off, so the API starts with nothing installed. Open http://localhost:5080/swagger (or whatever port the console prints).
+`appsettings.Development.json` points the database at the EF in-memory provider, turns Redis and RabbitMQ off and carries a local signing key, so the API starts with nothing installed. That key is in the repository and is refused outside Development, where a real `Jwt__SigningKey` is required. Open http://localhost:5080/swagger (or whatever port the console prints).
 
 Development seeds an administrator: **admin@erp.local / ChangeMe-Development-Only-1** — development only, change it before
 this runs anywhere real. Outside Development the first administrator is created by the one-time bootstrap
@@ -75,9 +75,15 @@ step below, never from a password in this repository.
 ### Full stack: SQL Server, Redis, RabbitMQ, API
 
 ```bash
-cp .env.example .env        # change the passwords in it
+cp .env.example .env        # then fill in the three blank secrets, as the file explains
 docker compose up --build
 ```
+
+The compose file runs the API in **Production**, so a stack someone deploys is not the development one:
+no developer exception page, no reset token in a response, no well-known administrator password. Two
+secrets have no default and the stack refuses to start without them, because both are the difference
+between a deployment and an open door: `MSSQL_SA_PASSWORD` and `JWT_SIGNING_KEY`. The first administrator
+password is described under [First administrator](#first-administrator-one-time-bootstrap).
 
 | Service | Address |
 |---|---|
@@ -88,7 +94,26 @@ docker compose up --build
 
 To run the API against SQL Server outside Docker, set `Database:Provider` to `SqlServer` and point `ConnectionStrings:Default` at your instance.
 
-The compose file runs the API in the Development profile, which points at the in-memory provider, so the `api` service overrides `Database__Provider`, `Redis__Enabled` and `RabbitMq__Enabled` explicitly. Without those three lines the stack would come up healthy and then ignore SQL Server, Redis and RabbitMQ completely.
+The shipped `appsettings.json` already selects SQL Server and leaves Redis and RabbitMQ off, so the `api` service turns the cache and the broker on explicitly. Without those three lines the stack would come up healthy and then ignore Redis and RabbitMQ completely.
+
+### Local development with the full stack
+
+The Development profile is opt-in, in a file you have to name:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+```
+
+`docker-compose.development.yml` is the only place that sets `ASPNETCORE_ENVIRONMENT=Development`. It also
+turns on the two conveniences that profile is for, and nothing else enables them:
+
+- `Security:ExposeResetTokenInResponse=true`, so `POST /auth/forgot-password` returns the reset token in its
+  response body. This build has no email provider, and without the token the flow cannot be finished.
+- The well-known development administrator password, `ChangeMe-Development-Only-1`.
+
+Both are refused outside Development: the seeder will not create an administrator with the development
+password, and the API refuses to start at all if the reset-token shortcut is on outside Development. That
+is deliberate — the environment name is not what makes these safe, the fact that you asked for them is.
 
 ### First administrator (one-time bootstrap)
 
@@ -124,7 +149,7 @@ dotnet ef database update --project src/Erp.Infrastructure --startup-project src
 dotnet test
 ```
 
-290 test methods (352 cases with theory data), no external services needed:
+295 test methods (357 cases with theory data), no external services needed:
 
 | Suite | What it covers |
 |---|---|
@@ -299,7 +324,7 @@ ceiling to show (no role, nothing configured on it, or an unlimited role such as
 | `Approvals:DiscountThresholdPercent` | 10 | Fallback only: the discount ceiling for a user whose roles carry no ceiling at all, so an unconfigured account cannot grant itself an unlimited discount. A role ceiling always wins over this figure. |
 | `Approvals:CancelAfterConfirmationRequiresApproval` | true | Cancelling a confirmed or paid order returns `202` with an approval instead of cancelling. |
 | `Security:MaxFailedLoginAttempts` / `LockoutMinutes` | 5 / 15 | Account lockout. |
-| `Security:ExposeResetTokenInResponse` | true in Development | No email provider is in scope, so the reset token is returned and logged in Development only. |
+| `Security:ExposeResetTokenInResponse` | false everywhere | Opt-in, not an environment default. When on, `POST /auth/forgot-password` returns the reset token in the response body, because this build has no email provider. The API refuses to start with it on outside Development, and the shipped compose file leaves it off. |
 | `RateLimiting:*` | 100/min global, 30/min writes, 5/5 min auth | Fixed-window limits per user or IP. |
 | `Redis:Enabled`, `RabbitMq:Enabled` | false | Off by default so the API starts on a single database. Each degrades on its own: the cache fails open, the bus logs and continues. |
 | `Hangfire:Enabled` | true | Background jobs; in-memory storage in Development, SQL Server storage otherwise. |
@@ -335,7 +360,7 @@ The consumer retries three times through the queue (`x-retry` header), then park
 
 Verified by running the API and the tests in this environment:
 
-- `dotnet test`: the suite runs with no external services; the case count is 352 across 290 methods.
+- `dotnet build`: 0 errors. `dotnet test`: 295 passing.
 - Startup with the shipped configuration and no Redis, no RabbitMQ: the host builds, `/healthz` and the
   Swagger document answer 200, and the log says the in-process dispatcher took over.
 - The first-administrator bootstrap: refused outside Development with the development password; with a
@@ -351,13 +376,23 @@ Verified by running the API and the tests in this environment:
   defaults are read back from a database the real initializer built.
 - Audit rows with old and new values, notification inbox, SignalR hub negotiation with and without a token.
 - Hangfire with the five recurring jobs registered, health checks green.
+- The reset-token shortcut as an opt-in: with the setting absent the `forgot-password` response carries no
+  token in Development, with `Security__ExposeResetTokenInResponse=true` it does, and with the same setting
+  on in Production the API refuses to start and names the setting.
+- The no-Docker path still starts with no configuration: `appsettings.Development.json` carries a local
+  signing key, and the API refuses that same key outside Development.
+- The compose files as files: `docker-compose.yml` defaults `ASPNETCORE_ENVIRONMENT` to `Production`,
+  requires `MSSQL_SA_PASSWORD` and `JWT_SIGNING_KEY`, leaves the administrator password empty, and sets the
+  reset-token shortcut to false; `docker-compose.development.yml` is the only place Development appears.
 
 Not verified here, because this environment has no Docker daemon:
 
 - SQL Server itself: no server was reachable here, so the migration has never been executed against a live instance. What is checked is the DDL it generates (row versions, check constraints, filtered indexes), that the snapshot matches the model, and that startup calls the migrator rather than `EnsureCreated`. The first real `docker compose up` is still the first real SQL Server run.
 - Redis and RabbitMQ: both are switched off in Development. The cache and the consumer are covered by unit tests and by their failure paths, but no live broker or cache was exercised.
 - A live SignalR push arriving in a browser client: only hub negotiation, auth and the publisher code path.
-- `docker compose up` and the Dockerfile: not built here.
+- `docker compose up` and the Dockerfile: not built here, and no compose CLI was available either, so the
+  compose changes are checked as files and by the deployment tests, not by a real `up`. The startup guard
+  and the reset-token behaviour were run for real with `dotnet run`, in both environments.
 
 Two more honest notes: AutoMapper 15 is patched against the recursion advisories but is commercially licensed, and there is no email delivery and no multi-tenancy. The web interface lives in [`../frontend`](../frontend).
 
@@ -366,7 +401,7 @@ Two more honest notes: AutoMapper 15 is patched against the recursion advisories
 ```
 Erp.sln
 Directory.Build.props
-docker-compose.yml · Dockerfile · .env.example
+docker-compose.yml · docker-compose.development.yml · Dockerfile · .env.example
 src/Erp.Domain/           Common, Entities, Enums, Exceptions
 src/Erp.Application/      Common (interfaces, options, caching, approvals), DTOs, Interfaces, Mapping, Services
 src/Erp.Infrastructure/   Persistence (context, configurations, repositories, migrations, seeding), Identity, Caching, Messaging, BackgroundJobs

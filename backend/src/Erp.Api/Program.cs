@@ -48,6 +48,29 @@ if (jwt.SigningKey is "REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_32_CHARS"
     or "development-only-signing-key-change-me-please-32+chars")
     throw new InvalidOperationException("Jwt:SigningKey is still the placeholder published in the repository. Set a real secret.");
 
+// appsettings.Development.json carries a local key so `dotnet run` works with nothing installed. It is in
+// the repository, so it may sign tokens in Development only.
+const string localDevelopmentSigningKey = "local-development-signing-key-not-for-production-0123456789";
+if (!builder.Environment.IsDevelopment() && jwt.SigningKey == localDevelopmentSigningKey)
+    throw new InvalidOperationException(
+        "Jwt:SigningKey is the local development key from appsettings.Development.json. Set a real secret for this deployment.");
+
+// A reset token is a bearer credential: whoever reads it can set that account's password. Returning it in
+// the HTTP response exists so a developer can finish the flow without an email provider, so it is opt-in by
+// configuration rather than implied by the environment, and it is refused outright outside Development.
+var security = builder.Configuration.GetSection(SecurityOptions.SectionName).Get<SecurityOptions>()
+               ?? new SecurityOptions();
+if (security.ExposeResetTokenInResponse)
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException(
+            "Security:ExposeResetTokenInResponse is enabled outside Development. It puts a password-reset token "
+            + "in the response body of POST /auth/forgot-password. Turn it off for this deployment.");
+
+    Console.WriteLine("Security:ExposeResetTokenInResponse is ON: POST /auth/forgot-password returns the reset "
+                      + "token in its response body. Development only; never enable this on a public host.");
+}
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

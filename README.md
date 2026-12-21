@@ -280,9 +280,17 @@ dotnet run --project src/Erp.Api
 
 ```bash
 cd backend
-cp .env.example .env          # then change the passwords in it
+cp .env.example .env          # then fill in the three blank secrets the file explains
 docker compose up --build
 ```
+
+The compose file runs the API in **Production**, and two secrets have no default: `MSSQL_SA_PASSWORD` and `JWT_SIGNING_KEY`. The stack refuses to start without them rather than falling back to a published value. For a local stack with the developer conveniences, name the override file:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+```
+
+That override is the only place the Development profile appears.
 
 | Service | Address |
 |---|---|
@@ -340,8 +348,8 @@ What you must set to run it:
 | Setting | What it is |
 |---|---|
 | `ConnectionStrings__Default` | A SQL Server connection string. Migrations are applied at startup. |
-| `Jwt__SigningKey` | Your own random secret, at least 32 characters. The API refuses to start with the published placeholder. |
-| `Seed__AdminPassword` | A strong password for the first administrator. Refused if it is the published placeholder or the development fixture. |
+| `Jwt__SigningKey` | Your own random secret, at least 32 characters. The API refuses to start with the published placeholder, or with the local development key outside Development. |
+| `Seed__AdminPassword` | A strong password for the first administrator, needed once. Empty by default, and then no administrator is created and the log says how. Refused if it is the published placeholder or the development fixture. |
 | `ASPNETCORE_ENVIRONMENT` | `Development` for local runs, `Production` on a server. |
 | `Seed__DemoData` | Optional: seeds the demo company used in the screenshots. |
 
@@ -349,7 +357,7 @@ The approval thresholds (`Approvals:StockAdjustmentThreshold`, `Approvals:Discou
 
 ## Tests
 
-The suite lives in `backend/tests/Erp.UnitTests`: 290 test methods, 352 cases with theory data, and no external services needed.
+The suite lives in `backend/tests/Erp.UnitTests`: 295 test methods, 357 cases with theory data, and no external services needed.
 
 | Suite | What it covers |
 |---|---|
@@ -368,7 +376,7 @@ dotnet test
 ## What is deliberately not built
 
 - **Multi-tenancy.** One company per deployment. There is no tenant column and no tenant switching.
-- **Email delivery.** There is no SMTP provider in scope, so a password reset token is returned in the response in Development only, and the notification inbox is in-app.
+- **Email delivery.** There is no SMTP provider in scope, so the notification inbox is in-app and the password-reset flow cannot send a message. Returning the reset token in the response body is an opt-in development setting (`Security:ExposeResetTokenInResponse`), off by default in every environment and refused at startup outside Development.
 - **Purchasing and suppliers.** Stock comes in through receipts and adjustments, not through purchase orders or supplier invoices.
 - **Payroll, accounting ledgers and tax filing.** The system records payments against orders; it is not a general ledger and does not file anything.
 - **Returns as a workflow.** A refund is recorded against a payment; there is no separate return document with its own stock flow.
@@ -376,7 +384,7 @@ dotnet test
 
 ## Security notes
 
-Two real secrets were in the deployed configuration and were replaced with placeholders before publication: the JWT signing key and the live administrator password. The placeholders are not decorative: the API refuses to start while `Jwt:SigningKey` is still the published placeholder, and the seeder refuses to create the first administrator with the published placeholder password in every environment, Development included. The development fixture password that appears in the seeder, the compose file, the environment sample and the tests is refused outside the Development environment. The connection strings, mailboxes and phone numbers of the deployed instance are not in this repository, and the database in the sample configuration points at `PLACEHOLDER`.
+Two real secrets were in the deployed configuration and were replaced with placeholders before publication: the JWT signing key and the live administrator password. The placeholders are not decorative: the API refuses to start while `Jwt:SigningKey` is still the published placeholder, and the seeder refuses to create the first administrator with the published placeholder password in every environment, Development included. The development fixture password that appears in the seeder, the compose file, the environment sample and the tests is refused outside the Development environment. The password-reset shortcut that returns a token in the response body is off by default in every environment, and the API refuses to start with it on outside Development. The connection strings, mailboxes and phone numbers of the deployed instance are not in this repository, and the database in the sample configuration points at `PLACEHOLDER`.
 
 One credential is in the source on purpose: the public demo account's password in `frontend/src/pages/Login.tsx`, because the sign-in page's fill button has to type it. That account is the read-only demo described at the top of this file; it is not the administrator, and the fill button is how a visitor meets it. Every other account's password comes from configuration or is created through the API.
 

@@ -232,7 +232,10 @@ public class AuthService : IAuthService
 
         if (_security.ExposeResetTokenInResponse)
         {
-            _logger.LogWarning("Password reset token for {Email} issued in development mode: {Token}", email, rawToken);
+            // Only reachable when Security:ExposeResetTokenInResponse is deliberately on (startup refuses it
+            // outside Development), so this line is the development shortcut speaking, not a default.
+            _logger.LogWarning("Password reset token for {Email} returned in the response because "
+                               + "Security:ExposeResetTokenInResponse is on: {Token}", email, rawToken);
             return new ForgotPasswordResponse(true, rawToken);
         }
 

@@ -43,8 +43,17 @@ public sealed class ErpApiFactory : WebApplicationFactory<Program>
     /// configuration added later in ConfigureWebHost would arrive too late. Environment variables are
     /// part of the builder's configuration from the start, which is early enough.
     /// </summary>
+    /// <summary>
+    /// The shipped appsettings.json carries neither a signing key nor an administrator password: the API
+    /// refuses the published placeholder by name and the seeder refuses an empty password, which is what a
+    /// deployment wants. The test host is Development and needs both, so it supplies them here.
+    /// </summary>
+    private const string TestSigningKey = "unit-test-signing-key-0123456789-abcdefghijklmnop";
+
     static ErpApiFactory()
     {
+        Environment.SetEnvironmentVariable("Jwt__SigningKey", TestSigningKey);
+        Environment.SetEnvironmentVariable("Seed__AdminPassword", AdminPassword);
         Environment.SetEnvironmentVariable("RateLimiting__GlobalPermitLimitPerMinute", "100000");
         Environment.SetEnvironmentVariable("RateLimiting__WritePermitLimitPerMinute", "100000");
         Environment.SetEnvironmentVariable("RateLimiting__AuthPermitLimitPerFiveMinutes", "100000");

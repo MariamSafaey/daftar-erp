@@ -61,7 +61,9 @@ public class AuthServiceTests
         for (var i = 0; i < 4; i++)
             await Assert.ThrowsAsync<UnauthorizedException>(() => service.LoginAsync(new LoginRequest("lock@test.local", "bad")));
 
-        var fifth = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+        // The fifth failure locks the account and says so: AccountLockedException carries the retry delay
+        // and the middleware turns it into 423 with a Retry-After header, which is not a plain 401.
+        var fifth = await Assert.ThrowsAsync<AccountLockedException>(() =>
             service.LoginAsync(new LoginRequest("lock@test.local", "bad")));
 
         Assert.Contains("locked", fifth.Message, StringComparison.OrdinalIgnoreCase);
@@ -80,7 +82,7 @@ public class AuthServiceTests
         await db.Context.SaveChangesAsync();
 
         var service = Build(db);
-        var ex = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+        var ex = await Assert.ThrowsAsync<AccountLockedException>(() =>
             service.LoginAsync(new LoginRequest("locked@test.local", "Password1")));
 
         Assert.Contains("locked", ex.Message, StringComparison.OrdinalIgnoreCase);

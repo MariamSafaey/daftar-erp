@@ -19,7 +19,12 @@ public class SecurityOptions
     public int LockoutMinutes { get; set; } = 15;
     public int PasswordResetTokenMinutes { get; set; } = 30;
 
-    /// <summary>Development only: return the reset token in the response instead of sending it by email.</summary>
+    /// <summary>
+    /// Off by default in every environment. When true, POST /auth/forgot-password returns the reset token in
+    /// the response body instead of only logging that delivery is not configured, which is what makes the
+    /// flow usable without an email provider. It is a deliberate opt-in, not a Development default, and the
+    /// API refuses to start with it on outside Development.
+    /// </summary>
     public bool ExposeResetTokenInResponse { get; set; }
 }
 

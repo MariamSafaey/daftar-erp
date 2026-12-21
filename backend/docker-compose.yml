@@ -4,7 +4,7 @@ services:
     container_name: erp-sqlserver
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-Your_password123}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env - SQL Server refuses to start with an empty SA password}"
       MSSQL_PID: "Developer"
     ports:
       - "1433:1433"
@@ -61,22 +61,35 @@ services:
       rabbitmq:
         condition: service_healthy
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      # Production by default. The Development profile adds the developer exception page and other
+      # conveniences that must never face a visitor, so it is opt-in through the override file named
+      # in the README:
+      #   docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Production}"
       ASPNETCORE_URLS: http://+:8080
-      # The Development profile defaults the database to the in-memory provider and turns Redis and
-      # RabbitMQ off so the API can start on a bare machine. This stack has the real services, so it
-      # says so explicitly; without these three lines the API would ignore them and run in memory.
+      # The shipped appsettings.json already selects SQL Server and leaves Redis and RabbitMQ off so
+      # the API can start on a single database. This stack has all three services, so it turns them on
+      # explicitly; without these three lines the API would ignore the cache and the broker.
       Database__Provider: "SqlServer"
       Redis__Enabled: "true"
       RabbitMq__Enabled: "true"
-      ConnectionStrings__Default: "Server=sqlserver,1433;Database=ErpDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-Your_password123};TrustServerCertificate=True;Encrypt=False"
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=ErpDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env - SQL Server refuses to start with an empty SA password};TrustServerCertificate=True;Encrypt=False"
       Redis__ConnectionString: "redis:6379"
       RabbitMq__HostName: "rabbitmq"
       RabbitMq__UserName: "${RABBITMQ_USER:-guest}"
       RabbitMq__Password: "${RABBITMQ_PASSWORD:-guest}"
-      Jwt__SigningKey: "${JWT_SIGNING_KEY:-development-only-signing-key-change-me-please-32+chars}"
+      # Required: the API refuses to start on the placeholder that used to ship here, so a missing key
+      # stops at compose time with a message instead of crash-looping the container. Generate one with
+      # `openssl rand -base64 48`.
+      Jwt__SigningKey: "${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env - generate one with openssl rand -base64 48}"
       Seed__AdminEmail: "${SEED_ADMIN_EMAIL:-admin@erp.local}"
-      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-ChangeMe-Development-Only-1}"
+      # Empty by default: the seeder then creates no administrator and logs how to set one, rather than
+      # creating an account whose password is in this repository. See "First administrator" in the README.
+      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-}"
+      # A reset token is a password-reset credential. Returning it in the HTTP response is a development
+      # convenience, so it stays off unless someone deliberately turns it on, and the API refuses to
+      # start with it on outside Development.
+      Security__ExposeResetTokenInResponse: "${EXPOSE_RESET_TOKEN_IN_RESPONSE:-false}"
     ports:
       - "8080:8080"
 

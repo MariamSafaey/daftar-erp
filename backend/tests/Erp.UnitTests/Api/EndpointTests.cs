@@ -497,7 +497,11 @@ public class EndpointTests : IClassFixture<ErpApiFactory>
         var order = await created.Content.ReadFromJsonAsync<OrderDto>(_json);
         await sales.PostAsync($"/api/v1/orders/{order!.Id}/confirm", null);
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd");
+        // The report measures its business day in Reports:TimeZoneId (Africa/Cairo), not UTC. Taking "today"
+        // from UTC made this test fail between 22:00 and 24:00 UTC, when Cairo is already on the next day.
+        var reportZone = TimeZoneInfo.FindSystemTimeZoneById("Africa/Cairo");
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, reportZone))
+            .ToString("yyyy-MM-dd");
         var response = await accountant.GetAsync($"/api/v1/reports/sales-summary?from={today}&to={today}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 

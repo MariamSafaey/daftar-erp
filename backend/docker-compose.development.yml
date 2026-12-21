@@ -1,0 +1,21 @@
+# Local-development override. Nothing in this file is read unless you name it on the command line:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.development.yml up --build
+#
+# It switches the API to the Development profile, which adds the developer exception page, the reset-token
+# shortcut and the well-known development administrator password. All three are conveniences for a machine
+# you control; none of them belongs in a deployment. The base compose file stays in Production without this.
+services:
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # POST /auth/forgot-password returns the reset token in its response body, because this stack has no
+      # email provider. Off in the base file, and refused at startup outside Development.
+      Security__ExposeResetTokenInResponse: "true"
+      # The development administrator password. Allowed only in this profile; the seeder refuses it
+      # everywhere else.
+      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-ChangeMe-Development-Only-1}"
+      # Loose enough for a person clicking around, still a limit.
+      RateLimiting__GlobalPermitLimitPerMinute: "1200"
+      RateLimiting__WritePermitLimitPerMinute: "120"
+      RateLimiting__AuthPermitLimitPerFiveMinutes: "30"

@@ -296,7 +296,14 @@ public class AuthService : IAuthService
         var user = await LoadByIdentityAsync(u => u.Id == userId, ct)
                    ?? throw new NotFoundException("User", userId);
 
-        return UserService.ToDto(user) with { ApprovalCeiling = OwnCeiling(user) };
+        // The branch this person runs, from their employee record: the same lookup the order policy uses,
+        // so the interface can tell a branch manager what "their branch" is without guessing.
+        var branchId = await _uow.Repository<Employee>().Query().AsNoTracking()
+            .Where(e => e.UserId == userId && e.IsActive)
+            .Select(e => (Guid?)e.BranchId)
+            .FirstOrDefaultAsync(ct);
+
+        return UserService.ToDto(user) with { ApprovalCeiling = OwnCeiling(user), BranchId = branchId };
     }
 
     /// <summary>

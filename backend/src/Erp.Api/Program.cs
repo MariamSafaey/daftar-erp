@@ -42,6 +42,12 @@ var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOption
 if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
     throw new InvalidOperationException("Jwt:SigningKey must be at least 32 characters. Set it in configuration or user-secrets.");
 
+// The placeholder published in appsettings.json is 43 characters, so a length check would wave it through.
+// Refuse it by name: a clone must not sign tokens with a key the whole internet can read.
+if (jwt.SigningKey is "REPLACE_WITH_A_RANDOM_SECRET_AT_LEAST_32_CHARS"
+    or "development-only-signing-key-change-me-please-32+chars")
+    throw new InvalidOperationException("Jwt:SigningKey is still the placeholder published in the repository. Set a real secret.");
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

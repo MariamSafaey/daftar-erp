@@ -340,8 +340,8 @@ What you must set to run it:
 | Setting | What it is |
 |---|---|
 | `ConnectionStrings__Default` | A SQL Server connection string. Migrations are applied at startup. |
-| `Jwt__SigningKey` | Your own random secret, at least 32 characters. |
-| `Seed__AdminPassword` | A strong password for the first administrator. Refused if it is the development placeholder. |
+| `Jwt__SigningKey` | Your own random secret, at least 32 characters. The API refuses to start with the published placeholder. |
+| `Seed__AdminPassword` | A strong password for the first administrator. Refused if it is the published placeholder or the development fixture. |
 | `ASPNETCORE_ENVIRONMENT` | `Development` for local runs, `Production` on a server. |
 | `Seed__DemoData` | Optional: seeds the demo company used in the screenshots. |
 
@@ -376,7 +376,7 @@ dotnet test
 
 ## Security notes
 
-Two real secrets were in the deployed configuration and were replaced with placeholders before publication: the JWT signing key and the live administrator password. The development fixture password that appears in the seeder, the compose file, the environment sample and the tests is a placeholder that the seeder refuses outside the Development environment. The connection strings, mailboxes and phone numbers of the deployed instance are not in this repository, and the database in the sample configuration points at `PLACEHOLDER`.
+Two real secrets were in the deployed configuration and were replaced with placeholders before publication: the JWT signing key and the live administrator password. The placeholders are not decorative: the API refuses to start while `Jwt:SigningKey` is still the published placeholder, and the seeder refuses to create the first administrator with the published placeholder password in every environment, Development included. The development fixture password that appears in the seeder, the compose file, the environment sample and the tests is refused outside the Development environment. The connection strings, mailboxes and phone numbers of the deployed instance are not in this repository, and the database in the sample configuration points at `PLACEHOLDER`.
 
 One credential is in the source on purpose: the public demo account's password in `frontend/src/pages/Login.tsx`, because the sign-in page's fill button has to type it. That account is the read-only demo described at the top of this file; it is not the administrator, and the fill button is how a visitor meets it. Every other account's password comes from configuration or is created through the API.
 

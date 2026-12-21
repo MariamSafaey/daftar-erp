@@ -28,7 +28,8 @@ public record OrderRealtimeUpdate(
     string Change,
     string ReasonCode,
     IReadOnlyDictionary<string, string?> Details,
-    DateTime OccurredAtUtc);
+    DateTime OccurredAtUtc,
+    Guid? CreatedBy = null, string? CreatedByName = null);
 
 /// <summary>Realtime delivery of an order change. Implemented over the existing SignalR hub.</summary>
 public interface IOrderRealtimeNotifier

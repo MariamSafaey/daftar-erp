@@ -22,7 +22,8 @@ public record OrderDto(
     Guid WarehouseId, string WarehouseName, string Status, string PaymentStatus,
     decimal SubTotal, decimal Discount, decimal Tax, decimal Total, decimal PaidAmount,
     string? Notes, string? CancellationReason, DateTime? ConfirmedAtUtc, DateTime? CompletedAtUtc,
-    DateTime CreatedAt, IReadOnlyList<OrderItemDto> Items);
+    DateTime CreatedAt, IReadOnlyList<OrderItemDto> Items,
+    Guid? CreatedBy = null, string? CreatedByName = null);
 
 public record CreateOrderItemRequest(Guid ProductId, int Quantity, decimal? UnitPrice);
 

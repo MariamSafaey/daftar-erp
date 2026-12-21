@@ -169,6 +169,9 @@ public static class DbInitializer
     /// <summary>The password shipped in configuration. It is public knowledge and must never protect a real account.</summary>
     private const string WellKnownDevelopmentPassword = "ChangeMe-Development-Only-1";
 
+    /// <summary>The placeholder published in appsettings.json and the README; never a real password.</summary>
+    private const string ShippedPlaceholderPassword = "REPLACE_WITH_A_STRONG_ADMIN_PASSWORD";
+
     /// <summary>
     /// The one-time bootstrap path for the first administrator.
     ///
@@ -205,6 +208,17 @@ public static class DbInitializer
             logger.LogError(
                 "Refusing to create the first administrator with the development password outside Development. "
                 + "Set Seed__AdminPassword to a real secret for this one-time step.");
+            return;
+        }
+
+        // The placeholder that ships in appsettings.json is printed in the public repository, so it is refused
+        // in every environment, not only outside Development: a fresh clone must not come up with an
+        // administrator whose password is on the internet.
+        if (seed.AdminPassword == ShippedPlaceholderPassword)
+        {
+            logger.LogError(
+                "Refusing to create the first administrator with the placeholder password that ships in the "
+                + "repository. Set Seed__AdminPassword to a real secret for this one-time step.");
             return;
         }
 

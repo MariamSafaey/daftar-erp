@@ -15,7 +15,8 @@ public record UserDto(
     DateTime CreatedAt,
     IReadOnlyList<string> Roles,
     IReadOnlyList<string> Permissions,
-    ApprovalCeilingDto? ApprovalCeiling = null);
+    ApprovalCeilingDto? ApprovalCeiling = null,
+    Guid? BranchId = null);
 
 public record CreateUserRequest(
     string Email,

@@ -107,14 +107,16 @@ public class OrderService : IOrderService
         }
 
         orders = orders.ApplySort(query, Sortable, o => o.CreatedAt);
-        return await orders.ToPagedResultAsync(query, ToDto, ct);
+        var page = await orders.ToPagedResultAsync(query, ToDto, ct);
+        return await WithCreatorNamesAsync(page, ct);
     }
 
     public async Task<OrderDto> GetByIdAsync(Guid id, CancellationToken ct = default)
     {
         var order = await LoadAsync(id, tracking: false, ct) ?? throw new NotFoundException("Order", id);
         await EnsureVisibleAsync(order, ct);
-        return ToDto(order);
+        var dto = ToDto(order);
+        return dto with { CreatedByName = await CreatorNameAsync(dto.CreatedBy, ct) };
     }
 
     /// <summary>
@@ -619,7 +621,7 @@ public class OrderService : IOrderService
                 ["paidAmount"] = order.PaidAmount.ToString("0.00", CultureInfo.InvariantCulture),
                 ["customerName"] = order.CustomerName
             },
-            _clock.GetUtcNow().UtcDateTime);
+            _clock.GetUtcNow().UtcDateTime, order.CreatedBy, null);
 
         try
         {
@@ -701,7 +703,40 @@ public class OrderService : IOrderService
         order.Notes, order.CancellationReason, order.ConfirmedAtUtc, order.CompletedAtUtc, order.CreatedAt,
         order.Items.Select(i => new OrderItemDto(
             i.Id, i.ProductId, i.Product?.Sku ?? string.Empty, i.Product?.Name ?? string.Empty,
-            i.Quantity, i.UnitPrice, i.LineTotal)).ToList());
+            i.Quantity, i.UnitPrice, i.LineTotal)).ToList(), order.CreatedBy, null);
+
+    /// <summary>
+    /// Fills createdByName for a page of orders with one query, so the list can tell a salesperson which rows
+    /// are theirs without a request per row.
+    /// </summary>
+    private async Task<PagedResult<OrderDto>> WithCreatorNamesAsync(PagedResult<OrderDto> page, CancellationToken ct)
+    {
+        var ids = page.Items.Where(o => o.CreatedBy.HasValue).Select(o => o.CreatedBy!.Value).Distinct().ToList();
+        if (ids.Count == 0) return page;
+
+        var names = await _uow.Repository<User>().Query().AsNoTracking()
+            .Where(u => ids.Contains(u.Id))
+            .Select(u => new { u.Id, u.FullName })
+            .ToDictionaryAsync(x => x.Id, x => x.FullName, ct);
+
+        return new PagedResult<OrderDto>
+        {
+            Page = page.Page,
+            PageSize = page.PageSize,
+            TotalCount = page.TotalCount,
+            Items = page.Items.Select(o => o with
+            {
+                CreatedByName = o.CreatedBy is { } id && names.TryGetValue(id, out var n) ? n : null
+            }).ToList()
+        };
+    }
+
+    private async Task<string?> CreatorNameAsync(Guid? userId, CancellationToken ct)
+    {
+        if (userId is not { } id) return null;
+        return await _uow.Repository<User>().Query().AsNoTracking()
+            .Where(u => u.Id == id).Select(u => u.FullName).FirstOrDefaultAsync(ct);
+    }
 
     private static ValidationAppException Validation(string field, string message) =>
         new(new Dictionary<string, string[]> { [field] = new[] { message } });

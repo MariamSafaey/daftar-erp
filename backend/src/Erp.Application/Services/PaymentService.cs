@@ -168,7 +168,7 @@ public class PaymentService : IPaymentService
                     ["total"] = order.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
                     ["paidAmount"] = order.PaidAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)
                 },
-                _clock.GetUtcNow().UtcDateTime), ct);
+                _clock.GetUtcNow().UtcDateTime, order.CreatedBy, null), ct);
         }
         catch (Exception exception)
         {

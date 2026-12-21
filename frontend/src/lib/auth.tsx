@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           roles: me.roles ?? next.user.roles,
           permissions: me.permissions ?? next.user.permissions,
           approvalCeiling: me.approvalCeiling ?? null,
+          branchId: me.branchId ?? next.user.branchId ?? null,
         },
       })
     } catch {

@@ -319,7 +319,7 @@ export default function Dashboard() {
       <div className="grid-2">
         <motion.div variants={rise} initial="hidden" animate="show" custom={4}>
           <Card
-            title={lang === 'ar' ? 'الإيراد المحجوز يوميًا' : 'Invoiced per day'}
+            title={lang === 'ar' ? 'الإيراد المحجوز يوميًا' : 'Reserved per day'}
             sub={
               <span>
                 {lang === 'ar' ? 'آخر 30 يومًا، من الأوردرات نفسها' : 'Last 30 days, from the orders themselves'}
@@ -335,7 +335,7 @@ export default function Dashboard() {
               <TrendChart
                 points={trend}
                 unit={lang === 'ar' ? 'ج.م' : 'EGP'}
-                ariaLabel={lang === 'ar' ? 'الإيراد المحجوز لكل يوم' : 'Invoiced amount per day'}
+                ariaLabel={lang === 'ar' ? 'الإيراد المحجوز لكل يوم' : 'Reserved amount per day'}
               />
             )}
           </Card>

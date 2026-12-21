@@ -340,7 +340,7 @@ export default function Reports() {
             title={lang === 'ar' ? 'الحركة اليومية' : 'Daily movement'}
             sub={
               <span>
-                {lang === 'ar' ? 'الإيراد المحجوز لكل يوم في الفترة' : 'Invoiced per day in the period'}
+                {lang === 'ar' ? 'الإيراد المحجوز لكل يوم في الفترة' : 'Reserved per day in the period'}
                 {rangeOrders.data?.truncated ? (lang === 'ar' ? ' · أول 800 أوردر' : ' · first 800 orders') : null}
               </span>
             }
@@ -351,7 +351,7 @@ export default function Reports() {
               <TrendChart
                 points={trend}
                 unit={lang === 'ar' ? 'ج.م' : 'EGP'}
-                ariaLabel={lang === 'ar' ? 'الإيراد المحجوز لكل يوم' : 'Invoiced amount per day'}
+                ariaLabel={lang === 'ar' ? 'الإيراد المحجوز لكل يوم' : 'Reserved amount per day'}
               />
             )}
           </Card>

@@ -493,7 +493,7 @@ export default function Ceilings() {
       ) : null}
 
       <div className="muted" style={{ fontSize: 'var(--fs-xs)', marginTop: 10 }}>
-        {t('cei.hint')}
+        {canWrite ? t('cei.hint') : null}
       </div>
     </>
   )

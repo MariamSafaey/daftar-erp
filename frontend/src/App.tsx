@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
+import { permissionForPath } from './lib/route-access'
+import { useI18n } from './lib/i18n'
 import { I18nProvider } from './lib/i18n'
-import { ToastProvider } from './ui/primitives'
+import { EmptyState, ToastProvider } from './ui/primitives'
 import Shell from './layout/Shell'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
@@ -25,6 +27,18 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+/** A screen this account cannot open says so on its own: no page title, no
+ *  subtitle, nothing that reads as a page that half loaded. */
+function Gate({ children }: { children: React.ReactNode }) {
+  const { can } = useAuth()
+  const { t } = useI18n()
+  const permission = permissionForPath(useLocation().pathname)
+  if (permission && !can(permission)) {
+    return <EmptyState title={t('common.error.denied')} body={t('common.error.forbidden')} />
+  }
+  return <>{children}</>
+}
+
 export default function App() {
   return (
     <I18nProvider>
@@ -40,23 +54,23 @@ export default function App() {
               }
             >
               <Route path="/" element={<Dashboard />} />
-              <Route path="/orders" element={<Orders />} />
+              <Route path="/orders" element={<Gate><Orders /></Gate>} />
               {/* Creating an order is a dialog on the list; /orders/new is a link
                   people (and old bookmarks) still type, so it must not be read as
                   an order whose id is "new". */}
               <Route path="/orders/new" element={<Navigate to="/orders" replace />} />
-              <Route path="/orders/:id" element={<OrderDetail />} />
-              <Route path="/customers" element={<Customers />} />
-              <Route path="/catalogue" element={<Catalogue />} />
-              <Route path="/stock" element={<Stock />} />
-              <Route path="/approvals" element={<Approvals />} />
-              <Route path="/audit" element={<Audit />} />
-              <Route path="/reports" element={<Reports />} />
-              <Route path="/org" element={<Org />} />
-              <Route path="/employees" element={<Employees />} />
-              <Route path="/users" element={<Users />} />
-              <Route path="/roles" element={<Roles />} />
-              <Route path="/ceilings" element={<Ceilings />} />
+              <Route path="/orders/:id" element={<Gate><OrderDetail /></Gate>} />
+              <Route path="/customers" element={<Gate><Customers /></Gate>} />
+              <Route path="/catalogue" element={<Gate><Catalogue /></Gate>} />
+              <Route path="/stock" element={<Gate><Stock /></Gate>} />
+              <Route path="/approvals" element={<Gate><Approvals /></Gate>} />
+              <Route path="/audit" element={<Gate><Audit /></Gate>} />
+              <Route path="/reports" element={<Gate><Reports /></Gate>} />
+              <Route path="/org" element={<Gate><Org /></Gate>} />
+              <Route path="/employees" element={<Gate><Employees /></Gate>} />
+              <Route path="/users" element={<Gate><Users /></Gate>} />
+              <Route path="/roles" element={<Gate><Roles /></Gate>} />
+              <Route path="/ceilings" element={<Gate><Ceilings /></Gate>} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

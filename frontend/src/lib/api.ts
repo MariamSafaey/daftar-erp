@@ -48,6 +48,8 @@ export type Me = {
   roles: string[]
   permissions: string[]
   approvalCeiling?: ApprovalCeiling | null
+  /** The branch this person runs, from their employee record. Null when they run none. */
+  branchId?: string | null
 }
 
 export class ApiError extends Error {
@@ -92,6 +94,7 @@ export type Session = {
     roles: string[]
     permissions: string[]
     approvalCeiling?: ApprovalCeiling | null
+    branchId?: string | null
   }
 }
 

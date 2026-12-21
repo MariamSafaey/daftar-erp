@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, CreditCard, Pencil, RotateCcw, Trash2, Truck, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { useOrderAccess } from '../lib/order-access'
 import { useEnumLabel, useI18n } from '../lib/i18n'
 import { dateTime, money, num, paymentStatusTone } from '../lib/format'
 import type { Approval, Order, Payment } from '../lib/types'
@@ -39,6 +40,7 @@ export default function OrderDetail() {
   const navigate = useNavigate()
   const { t, lang } = useI18n()
   const { can } = useAuth()
+  const access = useOrderAccess()
   const label = useEnumLabel()
   const toast = useToast()
   const qc = useQueryClient()
@@ -157,8 +159,11 @@ export default function OrderDetail() {
 
   const o = order.data
   const balance = o.total - o.paidAmount
-  const canWrite = can('orders.write')
-  const canPay = can('payments.write')
+  /* The permission opens the door; the order decides whether this account may
+     walk through it. The server asks the same question in OrderAccessPolicy. */
+  const mayModify = access.mayModify(o)
+  const canWrite = can('orders.write') && mayModify
+  const canPay = can('payments.write') && mayModify
 
   const steps = [
     { key: 'draft', at: o.createdAt },
@@ -191,6 +196,12 @@ export default function OrderDetail() {
           </div>
           <p className="page__sub">
             <Bdi>{o.customerName}</Bdi> · {o.branchName} · {o.warehouseName} · {dateTime(o.createdAt, lang)}
+            {o.createdByName ? (
+              <>
+                {' · '}
+                {t('ord.raisedBy')} <Bdi>{o.createdByName}</Bdi>
+              </>
+            ) : null}
           </p>
         </div>
 

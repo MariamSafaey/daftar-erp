@@ -126,6 +126,10 @@ export type OrderItem = {
 export type Order = {
   id: string
   orderNumber: string
+  /** Who raised the order: what tells a salesperson's own order from someone
+   *  else's, and a branch manager's branch from the rest. */
+  createdBy?: string
+  createdByName?: string | null
   customerId: string
   customerName: string
   branchId: string

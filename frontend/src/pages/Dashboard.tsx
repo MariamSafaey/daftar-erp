@@ -236,13 +236,17 @@ export default function Dashboard() {
             <span>{t('dash.sub')}</span>
           </div>
         </div>
-        <div className="row gap-2">
-          <Link to="/approvals" style={{ textDecoration: 'none' }}>
-            <Pill tone={pendingCount > 0 ? 'brass' : 'neutral'}>
-              {t('dash.kpi.pending')} · {num(pendingCount)}
-            </Pill>
-          </Link>
-        </div>
+        {/* The pill is a door to /approvals: offered only to an account that can
+            open that screen, otherwise it is a one-tap 403. */}
+        {can('approvals.read') ? (
+          <div className="row gap-2">
+            <Link to="/approvals" style={{ textDecoration: 'none' }}>
+              <Pill tone={pendingCount > 0 ? 'brass' : 'neutral'}>
+                {t('dash.kpi.pending')} · {num(pendingCount)}
+              </Pill>
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       <MetricBand
@@ -410,7 +414,7 @@ export default function Dashboard() {
         </motion.div>
 
         <motion.div variants={rise} initial="hidden" animate="show" custom={5}>
-          <Card
+          {can('approvals.read') ? <Card
             title={t('dash.approvals')}
             sub={t('dash.approvals.sub')}
             action={
@@ -443,7 +447,7 @@ export default function Dashboard() {
             ) : (
               <EmptyState title={t('dash.empty.approvals')} body={t('dash.approvals.sub')} />
             )}
-          </Card>
+          </Card> : null}
         </motion.div>
       </div>
 
@@ -453,9 +457,11 @@ export default function Dashboard() {
             title={t('dash.recent')}
             sub={t('dash.recent.sub')}
             action={
-              <Link to="/orders" className="linkish" style={{ fontSize: 'var(--fs-xs)' }}>
-                {t('dash.viewall')}
-              </Link>
+              can('orders.read') ? (
+                <Link to="/orders" className="linkish" style={{ fontSize: 'var(--fs-xs)' }}>
+                  {t('dash.viewall')}
+                </Link>
+              ) : null
             }
             flush
           >

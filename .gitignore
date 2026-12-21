@@ -1,0 +1,51 @@
+# ---- .NET ----
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+coverage*.xml
+coverage*.json
+*.coverage
+.vs/
+publish/
+*.nupkg
+logs/
+*.log
+
+# Local overrides and real secrets (the tracked appsettings.json holds placeholders only)
+appsettings.*.local.json
+appsettings.Production.json
+secrets.json
+
+# ---- Node / React ----
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+.cache/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+coverage/
+
+# ---- Environment ----
+.env
+.env.*
+!.env.example
+
+# ---- Editors and OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

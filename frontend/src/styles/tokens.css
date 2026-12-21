@@ -1,0 +1,129 @@
+/* ============================================================
+   DAFTAR — Signal design language
+   Cool canvas, white surfaces, soft elevation, one live accent.
+   ============================================================ */
+:root {
+  /* ink */
+  --ink-950: #0A0F0D;
+  --ink-900: #101714;
+  --ink-800: #1B2320;
+  --ink-700: #2C3632;
+  --ink-600: #46524D;
+  --ink-500: #5F6B66;
+  --ink-400: #7D8984;
+  --ink-300: #A5AEAA;
+  --ink-200: #C9CFCC;
+
+  /* surfaces */
+  --canvas: #F2F4F1;
+  --surface: #FFFFFF;
+  --surface-2: #FAFBF9;
+  --surface-3: #F0F2EE;
+  --line: #E5E8E3;
+  --line-strong: #D5DAD4;
+
+  /* accents */
+  --lime-500: #C7F26B;
+  --lime-400: #D8F58F;
+  --lime-600: #B4E24F;
+  --lime-100: #EEFACF;
+  --forest-900: #08160F;
+  --forest-700: #0F2A22;
+  --forest-600: #143A2E;
+  --forest-500: #1D4C3C;
+  --teal-600: #0E7C66;
+  --teal-100: #E1F3EE;
+  --coral-600: #C4452C;
+  --coral-500: #E1543B;
+  --coral-100: #FCE9E4;
+  --amber-600: #A96A12;
+  --amber-500: #D98A1F;
+  --amber-100: #FBF0DC;
+  --violet-600: #5B4BD6;
+  --violet-100: #ECEAFB;
+
+  /* Order status tones. One hue each, and each pair is separated by lightness as
+     well as hue, so the six stay apart for red-green colour blindness. Every ink
+     clears 4.6:1 on its own tint. Measured, not eyeballed. */
+  --st-draft-bg: #EEF1F4;
+  --st-draft-ink: #5E6B75;
+  --st-confirmed-bg: #DDE0F8;
+  --st-confirmed-ink: #1B1773;
+  --st-paid-bg: #C4E5DC;
+  --st-paid-ink: #034C42;
+  --st-shipped-bg: #F3D79F;
+  --st-shipped-ink: #5C3603;
+  --st-completed-bg: #B4D5AA;
+  --st-completed-ink: #1E5A1A;
+  --st-cancelled-bg: #F2C6BA;
+  --st-cancelled-ink: #5A0E04;
+
+  /* Chart slices: the mid-tone member of each status hue. A slice is a wide band
+     with nothing written on it, so it needs more light than the pill's ink, and the
+     six step in lightness as well as hue so neighbours separate at ring size. */
+  --st-draft-slice: #A7B2BB;
+  --st-confirmed-slice: #6E6FE0;
+  --st-paid-slice: #4FB3A0;
+  --st-shipped-slice: #EFC06A;
+  --st-completed-slice: #7DBF6E;
+  --st-cancelled-slice: #DE7A66;
+
+
+  /* type */
+  --font-ar: 'Rubik', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+
+  --fs-2xs: 10.5px;
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-base: 13.5px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 28px;
+  --fs-3xl: 36px;
+  --fs-4xl: 46px;
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+
+  /* radii */
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* structure */
+  --sidebar-w: 264px;
+  --topbar-h: 68px;
+  --page-max: 1480px;
+
+  /* motion */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 520ms;
+
+  /* elevation */
+  --shadow-xs: 0 1px 2px rgba(16, 23, 20, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 23, 20, 0.05), 0 2px 8px -4px rgba(16, 23, 20, 0.1);
+  --shadow-md: 0 2px 4px rgba(16, 23, 20, 0.04), 0 12px 28px -16px rgba(16, 23, 20, 0.24);
+  --shadow-lg: 0 4px 8px rgba(16, 23, 20, 0.05), 0 28px 56px -24px rgba(16, 23, 20, 0.28);
+  --shadow-pop: 0 2px 4px rgba(16, 23, 20, 0.05), 0 20px 44px -18px rgba(16, 23, 20, 0.3);
+  --ring: 0 0 0 3px rgba(199, 242, 107, 0.45);
+}

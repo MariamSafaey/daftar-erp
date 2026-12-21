@@ -1,0 +1,1364 @@
+/* ============================================================
+   Primitives — Signal
+   ============================================================ */
+
+/* ---------- button ---------- */
+.btn {
+  --btn-bg: var(--surface);
+  --btn-fg: var(--ink-800);
+  --btn-bd: var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--btn-bd);
+  border-radius: var(--r-sm);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.btn:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+/* A filled button keeps its fill: the generic hover above only belongs to the
+   light ones. Without this, a dark button turned page-white under the pointer
+   with white text still on it - the label vanished. */
+.btn--primary:hover,
+.btn--primary:focus-visible {
+  background: var(--ink-800);
+  border-color: var(--ink-800);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(16, 23, 20, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn--primary:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(16, 23, 20, 0.2);
+}
+
+.btn--brass:hover,
+.btn--brass:focus-visible {
+  background: var(--lime-600);
+  border-color: var(--lime-600);
+  color: var(--ink-900);
+  transform: translateY(-1px);
+}
+
+.btn--brass:active {
+  transform: translateY(0);
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.btn--primary {
+  --btn-bg: var(--ink-900);
+  --btn-fg: #fff;
+  --btn-bd: var(--ink-900);
+  box-shadow: 0 1px 2px rgba(16, 23, 20, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.btn--primary:hover {
+  --btn-bg: var(--ink-700);
+  --btn-bd: var(--ink-700);
+}
+
+.btn--brass {
+  --btn-bg: var(--lime-500);
+  --btn-fg: var(--ink-900);
+  --btn-bd: var(--lime-500);
+  box-shadow: 0 1px 2px rgba(16, 23, 20, 0.1);
+}
+
+.btn--brass:hover {
+  --btn-bg: var(--lime-600);
+  --btn-bd: var(--lime-600);
+}
+
+.btn--ghost {
+  --btn-bd: transparent;
+  --btn-bg: transparent;
+  box-shadow: none;
+  color: var(--ink-500);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-3);
+  color: var(--ink-900);
+}
+
+.btn--danger {
+  --btn-fg: var(--coral-600);
+  --btn-bd: var(--line);
+}
+
+.btn--danger:hover {
+  background: var(--coral-100);
+  --btn-bd: rgba(196, 69, 44, 0.25);
+}
+
+.btn--sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: var(--fs-xs);
+  border-radius: var(--r-xs);
+}
+
+.btn--icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--lg {
+  height: 46px;
+  font-size: var(--fs-base);
+  padding: 0 22px;
+  border-radius: var(--r-md);
+}
+
+/* ---------- fields ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-600);
+}
+
+.field__hint {
+  font-size: var(--fs-2xs);
+  color: var(--ink-400);
+}
+
+.field__error {
+  font-size: var(--fs-xs);
+  color: var(--coral-600);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-base);
+  color: var(--ink-900);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease),
+    background var(--dur-1) var(--ease);
+}
+
+.textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-300);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--line-strong);
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--ink-700);
+  box-shadow: var(--ring);
+}
+
+.input--invalid {
+  border-color: var(--coral-500);
+}
+
+.select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-400) 50%),
+    linear-gradient(135deg, var(--ink-400) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 17px, calc(100% - 11px) 17px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-end: 30px;
+}
+
+html[dir='rtl'] .select {
+  background-position: 16px 17px, 21px 17px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search svg {
+  position: absolute;
+  inset-inline-start: 11px;
+  width: 15px;
+  height: 15px;
+  color: var(--ink-300);
+  pointer-events: none;
+}
+
+.search .input {
+  padding-inline-start: 34px;
+  height: 38px;
+  background: var(--surface);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+
+.form-grid--full {
+  grid-column: 1 / -1;
+}
+
+/* ---------- card ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: 18px 20px 12px;
+}
+
+.card__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-900);
+}
+
+.card__sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-400);
+  margin-top: 3px;
+}
+
+.card__body {
+  padding: 20px;
+}
+
+.card__body--flush {
+  padding: 0;
+}
+
+/* ---------- table ---------- */
+.table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+
+/* below the tablet breakpoint a data table keeps its columns and scrolls
+   inside the card instead of squeezing every cell to one character */
+@media (max-width: 900px) {
+  .table {
+    min-width: 760px;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+
+  /* a cell that is allowed to wrap would make every row tall and ragged;
+     the card scrolls sideways instead */
+  .table td .bdi,
+  .table td .cell-stack {
+    white-space: normal;
+  }
+}
+
+.table {
+  font-size: var(--fs-sm);
+}
+
+.table th {
+  text-align: start;
+  font-weight: 500;
+  font-size: var(--fs-2xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-400);
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+html[dir='rtl'] .table th {
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: var(--fs-xs);
+}
+
+.table td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  color: var(--ink-700);
+}
+
+.table tbody tr {
+  transition: background var(--dur-1) var(--ease);
+}
+
+.table tbody tr:hover {
+  /* --surface-2 is 1.02:1 against the white table and reads as no hover at all;
+     --surface-3 is the app's next step up, 1.13:1, still a quiet tint. */
+  background: var(--surface-3);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .t-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table .t-strong {
+  color: var(--ink-900);
+  font-weight: 500;
+}
+
+.table .t-actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table--clickable tbody tr {
+  cursor: pointer;
+}
+
+/* ---------- pill / status ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.pill::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.pill--neutral {
+  color: var(--ink-500);
+  background: var(--surface-3);
+  border-color: var(--line);
+}
+
+.pill--sage {
+  color: var(--teal-600);
+  background: var(--teal-100);
+  border-color: rgba(14, 124, 102, 0.14);
+}
+
+.pill--brass {
+  color: var(--amber-600);
+  background: var(--amber-100);
+  border-color: rgba(169, 106, 18, 0.16);
+}
+
+.pill--clay {
+  color: var(--coral-600);
+  background: var(--coral-100);
+  border-color: rgba(196, 69, 44, 0.14);
+}
+
+.pill--steel {
+  color: var(--violet-600);
+  background: var(--violet-100);
+  border-color: rgba(91, 75, 214, 0.14);
+}
+
+.pill--plain::before {
+  display: none;
+}
+
+/* Six order statuses, one hue each. The tints step in lightness as well as hue so
+   the six do not merge at pill size for a red-green colour-blind reader; the label
+   is always there as the reliable channel. */
+.pill--draft {
+  color: var(--st-draft-ink);
+  background: var(--st-draft-bg);
+  border-color: rgba(94, 107, 117, 0.16);
+}
+
+.pill--confirmed {
+  color: var(--st-confirmed-ink);
+  background: var(--st-confirmed-bg);
+  border-color: rgba(27, 23, 115, 0.16);
+}
+
+.pill--paid {
+  color: var(--st-paid-ink);
+  background: var(--st-paid-bg);
+  border-color: rgba(3, 76, 66, 0.18);
+}
+
+.pill--shipped {
+  color: var(--st-shipped-ink);
+  background: var(--st-shipped-bg);
+  border-color: rgba(92, 54, 3, 0.18);
+}
+
+.pill--completed {
+  color: var(--st-completed-ink);
+  background: var(--st-completed-bg);
+  border-color: rgba(30, 90, 26, 0.18);
+}
+
+.pill--cancelled {
+  color: var(--st-cancelled-ink);
+  background: var(--st-cancelled-bg);
+  border-color: rgba(90, 14, 4, 0.2);
+}
+
+/* Payment is a different object, not a different colour: hollow, no dot, and the
+   hue is carried by the outline and the label. */
+.pill--outline {
+  background: transparent;
+  border-color: currentColor;
+}
+
+.pill--outline::before {
+  display: none;
+}
+
+/* Payment never uses a status hue: one neutral scale, and the state is carried by
+   the word and by how dark the outline is, so a row can never show two amber
+   pills or two green ones. */
+.pill--pay-pending {
+  color: var(--ink-600);
+}
+
+.pill--pay-settled {
+  color: var(--ink-700);
+}
+
+.pill--pay-failed {
+  color: var(--ink-900);
+  border-width: 1.5px;
+  font-weight: 600;
+}
+
+.pill--pay-refunded {
+  color: var(--ink-500);
+}
+
+/* the word that says this pill is a payment, shown where there is no column head */
+.pill__kind {
+  color: var(--ink-400);
+  font-weight: 400;
+  margin-inline-end: 1px;
+}
+
+/* ---------- misc ---------- */
+.hairline {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.gap-1 { gap: var(--s1); }
+.gap-2 { gap: var(--s2); }
+.gap-3 { gap: var(--s3); }
+.gap-4 { gap: var(--s4); }
+.gap-6 { gap: var(--s6); }
+.spacer { flex: 1; }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s12) var(--s6);
+  text-align: center;
+  color: var(--ink-400);
+}
+
+.empty__title {
+  font-size: var(--fs-base);
+  color: var(--ink-700);
+  font-weight: 500;
+}
+
+.empty__body {
+  font-size: var(--fs-sm);
+  max-width: 34ch;
+}
+
+.skeleton {
+  border-radius: var(--r-xs);
+  background: linear-gradient(90deg, var(--surface-3) 0%, var(--surface-2) 40%, var(--surface-3) 80%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+
+.spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--forest-700);
+  color: var(--lime-500);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  flex: none;
+}
+
+/* ---------- drawer ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 13, 0.36);
+  backdrop-filter: blur(2px);
+  z-index: 60;
+  animation: fade var(--dur-2) var(--ease);
+}
+
+.drawer {
+  position: fixed;
+  inset-block: 12px;
+  inset-inline-end: 12px;
+  width: min(540px, calc(100vw - 24px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: drawer-in 260ms var(--ease-drawer);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(var(--drawer-from, 28px)) scale(0.985);
+    opacity: 0;
+  }
+}
+
+html[dir='rtl'] .drawer {
+  --drawer-from: -28px;
+}
+
+.drawer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: 20px 22px 14px;
+}
+
+.drawer__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.drawer__sub {
+  font-size: var(--fs-xs);
+  color: var(--ink-400);
+  margin-top: 3px;
+}
+
+.drawer__body {
+  padding: 6px 22px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.drawer__foot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: var(--s2);
+  justify-content: flex-end;
+  background: var(--surface-2);
+}
+
+/* ---------- modal ---------- */
+.modal {
+  position: fixed;
+  inset-inline: 0;
+  top: 12vh;
+  margin-inline: auto;
+  width: min(460px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 61;
+  animation: rise var(--dur-2) var(--ease-out);
+}
+
+/* ---------- toast ---------- */
+.toasts {
+  position: fixed;
+  inset-block-end: 22px;
+  inset-inline-end: 22px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 380px;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--ink-900);
+  color: #fff;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 220ms var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(10px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+.toast--error {
+  background: var(--coral-600);
+}
+
+.toast svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex: none;
+}
+
+/* ---------- tabs (segmented) ---------- */
+.tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+}
+
+.tab {
+  position: relative;
+  padding: 6px 13px;
+  border-radius: var(--r-xs);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--ink-500);
+  transition: color var(--dur-2) var(--ease);
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ink-900);
+}
+
+.tab--active {
+  color: var(--ink-900);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.tab__count {
+  margin-inline-start: 6px;
+  font-size: var(--fs-2xs);
+  color: var(--ink-400);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- pagination ---------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--ink-400);
+}
+
+.pager__controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pager__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  color: var(--ink-500);
+  background: var(--surface);
+  transition: all var(--dur-1) var(--ease);
+}
+
+.pager__btn:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--ink-900);
+  background: var(--surface-2);
+}
+
+.pager__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pager__btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- inline notice ---------- */
+.notice {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  color: var(--ink-700);
+  line-height: 1.55;
+}
+
+.notice--error {
+  border-color: rgba(196, 69, 44, 0.24);
+  background: var(--coral-100);
+  color: var(--coral-600);
+}
+
+.notice--info {
+  border-color: rgba(91, 75, 214, 0.18);
+  background: var(--violet-100);
+}
+
+.notice svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ---------- definition rows ---------- */
+.dl {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 10px var(--s4);
+  font-size: var(--fs-sm);
+}
+
+.dl dt {
+  color: var(--ink-400);
+}
+
+.dl dd {
+  margin: 0;
+  color: var(--ink-800);
+}
+
+/* ---------- narrow tables: keep the columns that decide, fold the rest
+   into the row's own detail drawer ---------- */
+@media (max-width: 900px) {
+  .table.table--fit {
+    min-width: 0;
+  }
+
+  .table--fit th,
+  .table--fit td {
+    white-space: normal;
+  }
+
+  /* actions stay until the phone breakpoint, where the row's own copy of them
+     (inside .only-narrow) takes over - otherwise 768 has no way to act on a row */
+  .table--fit .col-cost,
+  .table--fit .col-status,
+  .table--fit .col-date,
+  .table--fit .col-ref {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .table--fit .col-sku,
+  .table--fit .col-reorder,
+  .table--fit .col-warehouse,
+  .table--fit .col-opt,
+  .table--fit .col-actions {
+    display: none;
+  }
+
+  .table--fit th,
+  .table--fit td {
+    padding-inline: 10px;
+  }
+
+  /* codes and order numbers are one token; wrapping them mid-id looks broken */
+  .table--fit td.mono,
+  .table--fit th.mono {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .table--fit .col-price {
+    display: none;
+  }
+}
+
+.qty-cell {
+  width: 190px;
+}
+
+@media (max-width: 720px) {
+  .qty-cell {
+    width: auto;
+    min-width: 86px;
+  }
+}
+
+.row--tap {
+  cursor: pointer;
+}
+
+.row--tap:focus-visible {
+  outline: 2px solid var(--focus, var(--lime-500));
+  outline-offset: -2px;
+}
+
+/* the column chooser is a pointer tool; on a phone the columns are fixed by
+   the fold rules above, so the chooser would only lie about what is shown */
+@media (max-width: 720px) {
+  .colmenu--desktop {
+    display: none;
+  }
+}
+
+/* content that only exists for narrow screens: the fold's other half */
+.only-narrow {
+  display: none;
+}
+
+.row--tap-narrow {
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .only-narrow {
+    display: revert;
+  }
+
+  .row--tap-narrow {
+    cursor: pointer;
+  }
+}
+
+/* audit diff: the field name column is fixed on a wide screen and flexible
+   on a phone, where the values are long JSON strings */
+.audit-field {
+  width: 220px;
+}
+
+@media (max-width: 720px) {
+  .audit-field {
+    width: 32%;
+  }
+}
+
+/* audit rows expand into a panel inside the table; a fixed layout on a phone
+   stops that panel from widening the table past its card */
+@media (max-width: 720px) {
+  .audit-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .audit-table th:first-child,
+  .audit-table td:first-child {
+    width: 34px;
+  }
+
+  .audit-table th:nth-child(2),
+  .audit-table td:nth-child(2) {
+    width: 62%;
+  }
+}
+
+/* audit diff on a phone: three columns squeeze a long JSON value into a
+   strip, so each change becomes a stacked block with its own labels */
+@media (max-width: 720px) {
+  .audit-diff thead {
+    display: none;
+  }
+
+  .audit-diff tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .audit-diff tr:last-child {
+    border-bottom: 0;
+  }
+
+  .audit-diff td {
+    display: block;
+    width: auto;
+    padding: 1px 0;
+    text-align: start;
+  }
+
+  .audit-diff td.audit-field {
+    width: auto;
+    font-weight: 600;
+    color: var(--ink-900);
+    text-align: right;
+  }
+}
+
+/* the values are LTR tokens (ISO timestamps, numbers); isolating them keeps
+   the segments in order when they wrap inside an RTL page */
+.audit-diff__val {
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 720px) {
+  .audit-diff .audit-diff__label {
+    display: block;
+  }
+
+  .audit-diff__val {
+    display: block;
+    text-align: right;
+  }
+}
+
+/* ---------------------------------------------------------- confirm dialog */
+.btn--danger-solid {
+  --btn-bg: var(--coral-600);
+  --btn-bd: var(--coral-600);
+  --btn-fg: #fff;
+  box-shadow: 0 1px 2px rgba(16, 23, 20, 0.18);
+}
+
+.btn--danger-solid:hover,
+.btn--danger-solid:focus-visible {
+  background: var(--coral-500);
+  border-color: var(--coral-500);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn--danger-solid:active {
+  transform: translateY(0);
+}
+
+.dialog {
+  position: fixed;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+  margin-inline: auto;
+  z-index: 90;
+  width: min(440px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+  animation: dialog-in 180ms var(--ease);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(-50% + 8px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+}
+
+.dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.dialog__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--coral-50, #fdeceb);
+  color: var(--coral-600);
+  flex: none;
+}
+
+.dialog__mark svg {
+  width: 17px;
+  height: 17px;
+}
+
+.dialog__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--ink-900);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.dialog__body {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* API messages come back in English inside an Arabic page; plaintext lets each
+   notice take the direction of its own first letter instead of the page's */
+.notice > span {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* a two-column form inside a phone-width drawer leaves both fields too narrow
+   to read an email or an address, so the form goes to one column */
+@media (max-width: 520px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* a Latin name inside an Arabic sub-line keeps its own direction */
+.drawer__sub,
+.page__sub {
+  unicode-bidi: plaintext;
+}
+
+/* ---------- approvals: bulk decisions ---------- */
+.req__check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  accent-color: var(--lime-500, #b9e06a);
+  cursor: pointer;
+  align-self: flex-start;
+  margin-top: 3px;
+}
+
+.bulkbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 18px;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 12px 9px 16px;
+  border-radius: var(--r-pill);
+  background: var(--forest-900);
+  color: var(--lime-400);
+  box-shadow: var(--shadow-lg);
+  z-index: 70;
+}
+
+.bulkbar__count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bulkbar .btn--ghost {
+  color: #e9f4da;
+}
+
+.bulkbar .btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bulkres {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bulkres__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bulkres__row:last-child {
+  border-bottom: 0;
+}
+
+.bulkres__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex: none;
+}
+
+.bulkres__dot--ok { background: var(--teal-600); }
+.bulkres__dot--bad { background: var(--coral-500); }
+
+.bulkres__body {
+  min-width: 0;
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .bulkbar {
+    gap: 8px;
+    padding: 8px 10px;
+    bottom: 12px;
+  }
+  .bulkbar__count { font-size: var(--fs-2xs); }
+}
+
+/* Motion that moves the button itself is not worth keeping when the person has
+   asked for less of it; the colour change already says the pointer is there. */
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover,
+  .btn:active,
+  .btn--primary:hover,
+  .btn--brass:hover,
+  .btn--danger-solid:hover {
+    transform: none;
+  }
+}
+
+/* ---------- tap targets on a phone ----------
+   The phone layout keeps its visual sizes; what grows is the area that takes the
+   tap. Each control gets a transparent ::after of at least 40x40 centred on it,
+   so a thumb lands on the control without a single pixel of the design moving. */
+@media (max-width: 720px) {
+  .chip,
+  .pager__btn,
+  .topbar__menu,
+  .iconbtn,
+  .langtoggle button,
+  .btn {
+    position: relative;
+  }
+
+  .chip::after,
+  .pager__btn::after,
+  .topbar__menu::after,
+  .iconbtn::after,
+  .langtoggle button::after,
+  .btn::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 40px);
+    height: max(100%, 40px);
+    transform: translate(-50%, -50%);
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  /* the two language toggles sit edge to edge, so each grows outward from its
+     own outer edge: 40px wide each, no overlap, nothing moves. Logical insets,
+     so it holds in Arabic and in English alike. */
+  .langtoggle button:first-child::after,
+  .langtoggle button:last-child::after {
+    width: 40px;
+    transform: translate(0, -50%);
+  }
+
+  .langtoggle button:first-child::after {
+    inset-inline: -16px auto;
+  }
+
+  .langtoggle button:last-child::after {
+    inset-inline: auto -16px;
+  }
+}
+
+/* ---------- clearing a search ----------
+   Once the field has text it gets a control that empties it, inside the field at
+   the inline end. It exists only while there is text, so an empty field is
+   pixel-identical to what it was before. */
+.search__clear {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-500);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    color var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease);
+}
+
+/* a 40px thumb target that takes no space in the layout */
+.search__clear::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translate(-50%, -50%);
+}
+
+.search__clear:hover {
+  color: var(--ink-900);
+  background: var(--surface-3);
+}
+
+.search__clear:focus-visible {
+  outline: 2px solid var(--lime-600);
+  outline-offset: 2px;
+}
+
+.search.search--has .input {
+  padding-inline-end: 34px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search__clear {
+    transition: none;
+  }
+}

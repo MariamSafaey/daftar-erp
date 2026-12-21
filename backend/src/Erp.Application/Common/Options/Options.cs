@@ -1,0 +1,107 @@
+namespace Erp.Application.Common.Options;
+
+public class JwtOptions
+{
+    public const string SectionName = "Jwt";
+
+    public string Issuer { get; set; } = "erp-api";
+    public string Audience { get; set; } = "erp-clients";
+    public string SigningKey { get; set; } = string.Empty;
+    public int AccessTokenMinutes { get; set; } = 15;
+    public int RefreshTokenDays { get; set; } = 7;
+}
+
+public class SecurityOptions
+{
+    public const string SectionName = "Security";
+
+    public int MaxFailedLoginAttempts { get; set; } = 5;
+    public int LockoutMinutes { get; set; } = 15;
+    public int PasswordResetTokenMinutes { get; set; } = 30;
+
+    /// <summary>Development only: return the reset token in the response instead of sending it by email.</summary>
+    public bool ExposeResetTokenInResponse { get; set; }
+}
+
+public class ApprovalOptions
+{
+    public const string SectionName = "Approvals";
+
+    public int StockAdjustmentThreshold { get; set; } = 50;
+    public int DiscountThresholdPercent { get; set; } = 10;
+    public bool CancelAfterConfirmationRequiresApproval { get; set; } = true;
+}
+
+public class RedisOptions
+{
+    public const string SectionName = "Redis";
+
+    public string ConnectionString { get; set; } = "localhost:6379";
+    public bool Enabled { get; set; } = true;
+    public int DefaultTtlMinutes { get; set; } = 10;
+}
+
+public class RabbitMqOptions
+{
+    public const string SectionName = "RabbitMq";
+
+    public string HostName { get; set; } = "localhost";
+    public int Port { get; set; } = 5672;
+    public string UserName { get; set; } = "guest";
+    public string Password { get; set; } = "guest";
+    public string VirtualHost { get; set; } = "/";
+    public string Exchange { get; set; } = "erp.events";
+    public bool Enabled { get; set; } = true;
+}
+
+public class DatabaseOptions
+{
+    public const string SectionName = "Database";
+
+    /// <summary>"SqlServer" or "InMemory". InMemory exists so the API starts without Docker on a dev machine.</summary>
+    public string Provider { get; set; } = "SqlServer";
+    public string? InMemoryName { get; set; }
+}
+
+/// <summary>
+/// Sales reporting settings. The business day is measured in this time zone, so a sale recorded at
+/// 01:00 Cairo time belongs to that Cairo day even though its UTC timestamp still says yesterday.
+/// </summary>
+public class ReportOptions
+{
+    public const string SectionName = "Reports";
+
+    /// <summary>IANA id of the zone the business day is measured in. Cairo is the default.</summary>
+    public string TimeZoneId { get; set; } = "Africa/Cairo";
+}
+
+public class SeedOptions
+{
+    public const string SectionName = "Seed";
+
+    public bool Enabled { get; set; } = true;
+    public string AdminEmail { get; set; } = "admin@erp.local";
+    public string AdminPassword { get; set; } = "ChangeMe-Development-Only-1";
+    public string AdminFullName { get; set; } = "System Administrator";
+    public bool DemoData { get; set; } = true;
+}
+
+public class HangfireOptions
+{
+    public const string SectionName = "Hangfire";
+
+    public bool Enabled { get; set; } = true;
+    public int WorkerCount { get; set; } = 2;
+
+    /// <summary>Development convenience: open the dashboard without a JWT. Never enable outside Development.</summary>
+    public bool DashboardOpenInDevelopment { get; set; } = true;
+}
+
+public class RateLimitingOptions
+{
+    public const string SectionName = "RateLimiting";
+
+    public int GlobalPermitLimitPerMinute { get; set; } = 100;
+    public int WritePermitLimitPerMinute { get; set; } = 30;
+    public int AuthPermitLimitPerFiveMinutes { get; set; } = 5;
+}

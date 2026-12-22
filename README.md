@@ -10,7 +10,9 @@ Built with **ASP.NET Core 9**, **SQL Server**, **React** and **TypeScript**.
 
 The demo sign-in is `demo@erp.local`. The sign-in page has a **تعبئة** (Fill) button next to the demo account that fills its password, so the demo needs no password printed here. That account holds the read-only Auditor role on purpose: it opens every screen, including the audit trail, the roles screen and the approval ceilings, it shows no write actions at all, and a write forced past the interface is refused by the API with a 403. You can click through the whole product and change nothing. The site runs on a free host, so the first visit after a quiet period can take a few seconds to wake up.
 
-**20-second tour:** [docs/erp-quick.mp4](docs/erp-quick.mp4), recorded from the live site: the dashboard, an order with its timeline, the approvals board and the audit trail, with music and no narration. Music: «Inspired» by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[![20-second tour of Daftar ERP, click to play: the dashboard, an order with its timeline, the approvals board and the audit trail](docs/erp-quick-poster.png)](docs/erp-quick.mp4)
+
+**20-second tour** (click the still to play): the dashboard, an order with its timeline, the approvals board and the audit trail, recorded from the live site, with music and no narration. Music: «Inspired» by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 

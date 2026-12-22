@@ -230,9 +230,10 @@ export default function Orders() {
       <Card flush>
         <div className="tablecard__toolbar">
           <div className="row gap-2" style={{ flexWrap: 'wrap' }}>
+            {/* The chips filter; the count line is the one place a number is
+                shown, so no chip carries a count that could disagree with it. */}
             <button className={`chip${status === 'all' ? ' chip--active' : ''}`} onClick={() => { setStatus('all'); setPage(1) }}>
               {t('common.all')}
-              <span className="chip__count">{orders.data?.totalCount ?? 0}</span>
             </button>
             {statuses.map((s) => (
               <button

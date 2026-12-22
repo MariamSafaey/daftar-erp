@@ -255,7 +255,7 @@ The full API surface, the request and response conventions, the background jobs,
 │   ├── Dockerfile
 │   └── docker-compose.yml
 ├── frontend/                  the React and TypeScript app
-└── docs/                      screenshots and the 20-second tour used above
+└── docs/screenshots/          the images used above
 ```
 
 ## Run it locally

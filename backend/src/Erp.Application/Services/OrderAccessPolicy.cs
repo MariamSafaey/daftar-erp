@@ -23,6 +23,19 @@ public enum OrderScope
     Any
 }
 
+/// <summary>How much of the order list a caller may see.</summary>
+public enum OrderListScope
+{
+    /// <summary>Everything the filters allow.</summary>
+    Any,
+
+    /// <summary>Their branch's orders.</summary>
+    Branch,
+
+    /// <summary>Only the orders they raised themselves.</summary>
+    Own
+}
+
 /// <summary>
 /// Who may change an order, decided from the roles the caller already has.
 ///
@@ -35,6 +48,14 @@ public enum OrderScope
 public interface IOrderAccessPolicy
 {
     Task<OrderScope> ScopeAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// The list this caller may see, which is not the write scope. A salesperson's list is the orders they
+    /// raised, the same ownership rule the write path applies to their edits. A branch manager's is their
+    /// branch. Everyone else keeps the list they had: an accountant and an auditor read the whole company's
+    /// orders without being able to change any of them, so widening the list for them is not a write risk.
+    /// </summary>
+    Task<OrderListScope> ListScopeAsync(CancellationToken ct = default);
 
     /// <summary>The branch the caller runs, from their employee record. Null when they run none.</summary>
     Task<Guid?> CallerBranchIdAsync(CancellationToken ct = default);
@@ -72,6 +93,22 @@ public class OrderAccessPolicy : IOrderAccessPolicy
             return Task.FromResult(OrderScope.Branch);
 
         return Task.FromResult(_currentUser.UserId is null ? OrderScope.None : OrderScope.Own);
+    }
+
+    public Task<OrderListScope> ListScopeAsync(CancellationToken ct = default)
+    {
+        var roles = _currentUser.Roles;
+
+        // A branch manager's list is the branch they run. Checked first: someone who runs a branch and also
+        // sells sees the branch, because that is the job they were given.
+        if (roles.Contains(RoleNames.BranchManager, StringComparer.OrdinalIgnoreCase))
+            return Task.FromResult(OrderListScope.Branch);
+
+        if (roles.Contains(RoleNames.SalesAgent, StringComparer.OrdinalIgnoreCase)
+            && _currentUser.UserId is not null)
+            return Task.FromResult(OrderListScope.Own);
+
+        return Task.FromResult(OrderListScope.Any);
     }
 
     public async Task<Guid?> CallerBranchIdAsync(CancellationToken ct = default)

@@ -4,7 +4,7 @@ This is the API half of Daftar ERP. The project overview, the screenshots and th
 
 A single-tenant ERP API for a company that runs branches, warehouses, staff, a catalogue, stock, sales, payments and approvals. ASP.NET Core 9, Clean Architecture, SQL Server, Redis, RabbitMQ, SignalR and Hangfire.
 
-![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-295%20passing-2ea44f)
+![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-298%20methods-2ea44f)
 
 ## What it does
 
@@ -149,7 +149,7 @@ dotnet ef database update --project src/Erp.Infrastructure --startup-project src
 dotnet test
 ```
 
-295 test methods (357 cases with theory data), no external services needed:
+298 test methods (360 cases with theory data), no external services needed:
 
 | Suite | What it covers |
 |---|---|

@@ -1,5 +1,6 @@
 using Erp.Application.Common.Caching;
 using Erp.Application.Common.Options;
+using Erp.Application.Common.Security;
 using Erp.Application.DTOs.Sales;
 using Erp.Application.Services;
 using Erp.Domain.Entities;
@@ -418,6 +419,51 @@ public class OrderServiceTests
         Assert.Single(confirmed.Items);
         Assert.Equal(first.Id, confirmed.Items[0].Id);
         Assert.Single(draft.Items);
+    }
+
+    [Fact]
+    public async Task GetPaged_ForASalesperson_ListsOnlyTheOrdersTheyRaised()
+    {
+        using var db = new TestDb();
+        var f = await SeedAsync(db);
+
+        var salespersonId = Guid.NewGuid();
+        db.CurrentUser.UserId = salespersonId;
+        var mine = await Build(db).CreateAsync(Request(f, 1));
+
+        db.CurrentUser.UserId = Guid.NewGuid();
+        var someoneElses = await Build(db).CreateAsync(Request(f, 2));
+
+        db.CurrentUser.UserId = salespersonId;
+        db.CurrentUser.Roles = new[] { RoleNames.SalesAgent };
+        var page = await Build(db).GetPagedAsync(new OrderQuery());
+
+        // The scope is on the query, so the page and the count both come from the smaller set.
+        Assert.Single(page.Items);
+        Assert.Equal(mine.Id, page.Items[0].Id);
+        Assert.Equal(1, page.TotalCount);
+        Assert.DoesNotContain(page.Items, o => o.Id == someoneElses.Id);
+    }
+
+    [Fact]
+    public async Task GetPaged_ForAnAccountantAndAnAuditor_ListsEveryOrder()
+    {
+        using var db = new TestDb();
+        var f = await SeedAsync(db);
+
+        db.CurrentUser.UserId = Guid.NewGuid();
+        await Build(db).CreateAsync(Request(f, 1));
+        db.CurrentUser.UserId = Guid.NewGuid();
+        await Build(db).CreateAsync(Request(f, 2));
+
+        // Reading the whole list is not a write right: the accountant and the auditor keep the list they had.
+        foreach (var role in new[] { RoleNames.Accountant, RoleNames.Auditor })
+        {
+            db.CurrentUser.Roles = new[] { role };
+            var page = await Build(db).GetPagedAsync(new OrderQuery());
+            Assert.Equal(2, page.TotalCount);
+            Assert.Equal(2, page.Items.Count);
+        }
     }
 
     [Fact]

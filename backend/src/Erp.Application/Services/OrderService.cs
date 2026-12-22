@@ -94,16 +94,28 @@ public class OrderService : IOrderService
                 o.OrderNumber.ToLower().Contains(term) || o.Customer!.Name.ToLower().Contains(term));
         }
 
-        // A branch manager's list is their branch, the same rule the write path already enforces:
-        // the list and the record must agree, so opening another branch's order by direct URL is refused
-        // for the same reason the row is not in the list. Everyone else sees what they saw before.
-        if (await _access.ScopeAsync(ct) == OrderScope.Branch)
+        // The list and the record have to agree, so the filter goes on the query itself, before the sort and
+        // the page: a scope applied after paging would hand out a page of somebody else's orders and a total
+        // that counts the whole company.
+        switch (await _access.ListScopeAsync(ct))
         {
-            var callerBranchId = await _access.CallerBranchIdAsync(ct);
-            if (callerBranchId is { } branchId)
-                orders = orders.Where(o => o.BranchId == branchId);
-            else if (_currentUser.UserId is { } callerId)
-                orders = orders.Where(o => o.CreatedBy == callerId);
+            case OrderListScope.Branch:
+                // A branch manager's list is their branch, the same rule the write path enforces, so opening
+                // another branch's order by direct URL is refused for the same reason the row is not listed.
+                var callerBranchId = await _access.CallerBranchIdAsync(ct);
+                if (callerBranchId is { } branchId)
+                    orders = orders.Where(o => o.BranchId == branchId);
+                else if (_currentUser.UserId is { } callerId)
+                    orders = orders.Where(o => o.CreatedBy == callerId);
+                break;
+
+            case OrderListScope.Own:
+                // A salesperson's list is the orders they raised. Same ownership test the write path uses.
+                if (_currentUser.UserId is { } ownId)
+                    orders = orders.Where(o => o.CreatedBy == ownId);
+                else
+                    orders = orders.Where(_ => false);
+                break;
         }
 
         orders = orders.ApplySort(query, Sortable, o => o.CreatedAt);

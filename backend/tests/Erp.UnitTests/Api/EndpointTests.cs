@@ -483,6 +483,42 @@ public class EndpointTests : IClassFixture<ErpApiFactory>
     }
 
     [Fact]
+    public async Task Orders_ForASalesperson_ListOnlyTheirOwnAndTheCountMatches()
+    {
+        var admin = As(await AdminTokenAsync());
+        var context = await ContextAsync(admin);
+        var productId = await NewProductAsync(admin);
+        var sales = As(await TokenForAsync("SalesAgent"));
+
+        // One order the salesperson raises and one the administrator raises in the same branch, so a scope
+        // that leaks would show the second one.
+        var mine = await (await CreateOrderAsync(sales, context, productId, 1))
+            .Content.ReadFromJsonAsync<OrderDto>(_json);
+        var theirs = await (await CreateOrderAsync(admin, context, productId, 1))
+            .Content.ReadFromJsonAsync<OrderDto>(_json);
+
+        var list = await sales.GetFromJsonAsync<PagedResult<OrderDto>>("/api/v1/orders?pageSize=100", _json);
+
+        Assert.NotNull(list);
+        Assert.All(list!.Items, o => Assert.Equal(mine!.CreatedBy, o.CreatedBy));
+        Assert.DoesNotContain(list.Items, o => o.Id == theirs!.Id);
+        Assert.Equal(list.Items.Count, list.TotalCount);
+
+        // Everyone else keeps the list they had, including the two read-only roles.
+        var adminList = await admin.GetFromJsonAsync<PagedResult<OrderDto>>("/api/v1/orders?pageSize=100", _json);
+        Assert.True(adminList!.TotalCount > list.TotalCount);
+        Assert.Contains(theirs!.Id, adminList.Items.Select(o => o.Id));
+
+        foreach (var role in new[] { "Accountant", "Auditor" })
+        {
+            var reader = As(await TokenForAsync(role));
+            var readerList = await reader.GetFromJsonAsync<PagedResult<OrderDto>>("/api/v1/orders?pageSize=100", _json);
+            Assert.Equal(adminList.TotalCount, readerList!.TotalCount);
+            Assert.Contains(theirs.Id, readerList.Items.Select(o => o.Id));
+        }
+    }
+
+    [Fact]
     public async Task Reports_SalesSummary_ReturnsLiveFigures()
     {
         var admin = As(await AdminTokenAsync());

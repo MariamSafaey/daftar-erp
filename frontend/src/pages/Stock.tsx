@@ -413,7 +413,12 @@ export default function Stock() {
                 hasNext={levels.data!.hasNext}
                 hasPrevious={levels.data!.hasPrevious}
                 onPage={setPage}
-              />
+                range={
+                  search.trim()
+                    ? { from: filteredLevels.items.length ? 1 : 0, to: filteredLevels.items.length, total: filteredLevels.items.length }
+                    : undefined
+                }
+            />
             </>
           ) : (
             <EmptyState />

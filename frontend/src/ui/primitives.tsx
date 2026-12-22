@@ -115,8 +115,8 @@ export function SearchInput({
         <button
           type="button"
           className="search__clear"
-          aria-label={t('common.close')}
-          title={t('common.close')}
+          aria-label={t('common.clearSearch')}
+          title={t('common.clearSearch')}
           onClick={() => {
             onChange('')
             inputRef.current?.focus({ preventScroll: true })
@@ -304,6 +304,7 @@ export function Pager({
   hasNext,
   hasPrevious,
   onPage,
+  range,
 }: {
   page: number
   pageSize: number
@@ -311,6 +312,9 @@ export function Pager({
   hasNext: boolean
   hasPrevious: boolean
   onPage: (p: number) => void
+  /** What the reader is actually looking at, when a filter has narrowed the
+   *  rows below the page the server sent. Paging still moves server pages. */
+  range?: { from: number; to: number; total: number }
 }) {
   const { t, isRTL } = useI18n()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -347,7 +351,7 @@ export function Pager({
   return (
     <div className="pager" ref={rootRef}>
       <span className="num" aria-live="polite" aria-atomic="true">
-        {t('common.showing', { from, to, total: totalCount })}
+        {t('common.showing', range ?? { from, to, total: totalCount })}
       </span>
       <div className="pager__controls">
         <button

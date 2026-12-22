@@ -33,6 +33,7 @@ const dict = {
   'common.all': ['الكل', 'All'],
   'common.save': ['حفظ', 'Save'],
   'common.cancel': ['إلغاء', 'Cancel'],
+  'common.clearSearch': ['امسح البحث', 'Clear search'],
   'common.close': ['إغلاق', 'Close'],
   'common.confirm': ['تأكيد', 'Confirm'],
   'common.create': ['إضافة', 'New'],

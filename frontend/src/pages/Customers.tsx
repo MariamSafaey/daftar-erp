@@ -196,6 +196,11 @@ export default function Customers() {
               hasNext={visible.hasNext}
               hasPrevious={visible.hasPrevious}
               onPage={setPage}
+              range={
+                search.trim()
+                  ? { from: visible.items.length ? 1 : 0, to: visible.items.length, total: visible.items.length }
+                  : undefined
+              }
             />
           </>
         ) : (

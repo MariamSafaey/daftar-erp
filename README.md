@@ -10,13 +10,22 @@ Built with **ASP.NET Core 9**, **SQL Server**, **React** and **TypeScript**.
 
 The demo sign-in is `demo@erp.local`. The sign-in page has a **تعبئة** (Fill) button next to the demo account that fills its password, so the demo needs no password printed here. That account holds the read-only Auditor role on purpose: it opens every screen, including the audit trail, the roles screen and the approval ceilings, it shows no write actions at all, and a write forced past the interface is refused by the API with a 403. You can click through the whole product and change nothing. The site runs on a free host, so the first visit after a quiet period can take a few seconds to wake up.
 
-![Dashboard](docs/screenshots/01-dashboard.png)
+## Screenshots
+
+Taken from the live demo, in the Arabic interface at a 1440 px desktop width.
+
+![Dashboard: approvals waiting, reserved and collected totals, order volume for the month](docs/screenshots/dashboard.jpg)
+
+| | |
+|---|---|
+| ![Sign in](docs/screenshots/login.jpg)<br>Sign in | ![Orders, filterable by status](docs/screenshots/orders.jpg)<br>Orders, filterable by status |
+| ![Reports for a 30-day period](docs/screenshots/reports.jpg)<br>Reports for a 30-day period | ![Stock levels against their order thresholds](docs/screenshots/stock.jpg)<br>Stock levels against their order thresholds |
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [What it is](#what-it-is)
 - [Who it is for](#who-it-is-for)
-- [Screenshots](#screenshots)
 - [Modules](#modules)
 - [Roles and permissions](#roles-and-permissions)
 - [Approval ceilings](#approval-ceilings)
@@ -48,23 +57,6 @@ It is a portfolio project, not a production deployment: the feature set is compl
 - **Owners and general managers** who want a ceiling on what anyone can approve alone, and a record of everything that happened.
 - **Accountants and auditors** who need payments, reports and an audit trail without edit rights over the sales data.
 - **Arabic-speaking teams**, which is why the interface is RTL first and the money, dates and error messages are Arabic rather than translated strings glued onto an English layout.
-
-## Screenshots
-
-All screenshots were taken from the live demo at a 1440 px desktop width and a 390 px phone width, in the Arabic interface.
-
-| | |
-|---|---|
-| **Orders** — status chips, filters, search, paging, totals per order. | **Order detail** — the order timeline beside the lines, the totals panel, and the payments recorded against it. |
-| ![Orders](docs/screenshots/02-orders.png) | ![Order detail](docs/screenshots/03-order-detail.png) |
-| **Approvals** — what is waiting, what was decided, and the ladder the requests are distributed over. | **Stock** — quantity per product per warehouse, reorder threshold, and a filter for what is below it. |
-| ![Approvals](docs/screenshots/04-approvals.png) | ![Stock](docs/screenshots/05-stock.png) |
-| **Audit log** — every change with its action, entity, user, IP and time, expandable to the before and after values. | **Reports** — daily movement, top customers, discounts, stock below threshold, with an Excel export. |
-| ![Audit log](docs/screenshots/06-audit-log.png) | ![Reports](docs/screenshots/07-reports.png) |
-| **Roles and permissions** — the eight roles with the permissions each one holds. | **Approval ceilings** — the ladder, each rung's discount and order-value ceiling, and who may approve. |
-| ![Roles and permissions](docs/screenshots/08-roles-permissions.png) | ![Approval ceilings](docs/screenshots/09-approval-ceilings.png) |
-| **Phone view, orders** — the same list at 390 px. | **Phone view, dashboard** — KPIs stacked for a phone. |
-| ![Mobile orders](docs/screenshots/10-mobile-orders.png) | ![Mobile dashboard](docs/screenshots/11-mobile-dashboard.png) |
 
 ## Modules
 

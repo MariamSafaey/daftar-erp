@@ -249,6 +249,44 @@ export default function Dashboard() {
         ) : null}
       </div>
 
+      {/* The approvals ladder is the product's differentiator, so it leads the page. */}
+      <motion.div variants={rise} initial="hidden" animate="show" custom={1}>
+        {can('approvals.read') ? <Card
+          title={t('dash.approvals')}
+          sub={t('dash.approvals.sub')}
+          action={
+            <Link to="/approvals" className="linkish" style={{ fontSize: 'var(--fs-xs)' }}>
+              {t('dash.viewall')}
+            </Link>
+          }
+          flush
+        >
+          {approvals.isLoading ? (
+            <SkeletonRows rows={3} cols={2} />
+          ) : approvals.data && approvals.data.items.length > 0 ? (
+            <div>
+              {approvals.data.items.map((a) => (
+                <div className="feed__item" key={a.id}>
+                  <span className="feed__icon">
+                    <ShieldCheck />
+                  </span>
+                  <div className="feed__body">
+                    <div className="feed__title">{label(a.action)}</div>
+                    <div className="feed__meta">
+                      <span>{a.requestedByName}</span>
+                      <span className="greet__dot" />
+                      <span>{relative(a.createdAt, lang)}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <EmptyState title={t('dash.empty.approvals')} body={t('dash.approvals.sub')} />
+          )}
+        </Card> : null}
+      </motion.div>
+
       <MetricBand
         cells={[
           {
@@ -256,6 +294,9 @@ export default function Dashboard() {
             value: invoiced,
             unit: lang === 'ar' ? 'ج.م' : 'EGP',
             icon: <ReceiptText size={14} />,
+            /* The reserved revenue is the headline figure: it is never a zero
+               standing in for something that has not happened yet. */
+            accent: true,
             foot: (
               <>
                 <Delta value={invoicedDelta} />
@@ -305,7 +346,6 @@ export default function Dashboard() {
             value: collected,
             unit: lang === 'ar' ? 'ج.م' : 'EGP',
             icon: <TrendingUp size={14} />,
-            accent: true,
             foot: (
               <>
                 <Delta value={collectedDelta} />
@@ -361,7 +401,7 @@ export default function Dashboard() {
         </motion.div>
       </div>
 
-      <div className="grid-2" style={{ marginTop: 'var(--s4)' }}>
+      <div style={{ marginTop: 'var(--s4)' }}>
         <motion.div variants={rise} initial="hidden" animate="show" custom={6}>
           <Card
             title={lang === 'ar' ? 'أعلى الأصناف إيرادًا' : 'Top products by revenue'}
@@ -413,42 +453,6 @@ export default function Dashboard() {
           </Card>
         </motion.div>
 
-        <motion.div variants={rise} initial="hidden" animate="show" custom={5}>
-          {can('approvals.read') ? <Card
-            title={t('dash.approvals')}
-            sub={t('dash.approvals.sub')}
-            action={
-              <Link to="/approvals" className="linkish" style={{ fontSize: 'var(--fs-xs)' }}>
-                {t('dash.viewall')}
-              </Link>
-            }
-            flush
-          >
-            {approvals.isLoading ? (
-              <SkeletonRows rows={3} cols={2} />
-            ) : approvals.data && approvals.data.items.length > 0 ? (
-              <div>
-                {approvals.data.items.map((a) => (
-                  <div className="feed__item" key={a.id}>
-                    <span className="feed__icon">
-                      <ShieldCheck />
-                    </span>
-                    <div className="feed__body">
-                      <div className="feed__title">{label(a.action)}</div>
-                      <div className="feed__meta">
-                        <span>{a.requestedByName}</span>
-                        <span className="greet__dot" />
-                        <span>{relative(a.createdAt, lang)}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyState title={t('dash.empty.approvals')} body={t('dash.approvals.sub')} />
-            )}
-          </Card> : null}
-        </motion.div>
       </div>
 
       <div className="grid-2">

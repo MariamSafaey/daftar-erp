@@ -92,20 +92,9 @@ const dict = {
   'auth.password': ['كلمة المرور', 'Password'],
   'auth.submit': ['دخول', 'Sign in'],
   'auth.submitting': ['جارٍ الدخول…', 'Signing in…'],
-  'auth.forgot': ['نسيتِ كلمة المرور؟', 'Forgot your password?'],
-  'auth.forgot.title': ['استعادة كلمة المرور', 'Reset your password'],
-  'auth.forgot.sub': [
-    'أدخلي بريد الحساب وسنرجع لك رمز إعادة التعيين.',
-    'Enter your account email and we will return a reset token.',
-  ],
-  'auth.forgot.send': ['إرسال الرمز', 'Send token'],
-  'auth.forgot.token': ['رمز إعادة التعيين', 'Reset token'],
-  'auth.forgot.newpassword': ['كلمة المرور الجديدة', 'New password'],
-  'auth.forgot.apply': ['تعيين كلمة المرور', 'Set password'],
-  'auth.forgot.done': ['تم تعيين كلمة المرور. سجّلي الدخول.', 'Password set. Sign in now.'],
-  'auth.forgot.devnote': [
-    'لا يوجد بريد مُهيّأ في هذه البيئة، لذا يعرض الـAPI الرمز هنا مباشرة.',
-    'No mail provider is configured here, so the API returns the token directly.',
+  'auth.reset.by.admin': [
+    'كلمة المرور المنسية يعيد تعيينها مسؤول النظام.',
+    'A forgotten password is reset by an administrator.',
   ],
   'auth.back': ['رجوع للدخول', 'Back to sign in'],
   'auth.demo': ['حساب تجربة · مراجعة للقراءة فقط', 'Demo account · read only'],

@@ -286,7 +286,9 @@
 /* area chart */
 .chart {
   width: 100%;
-  height: 168px;
+  /* The plot draws itself at its own height and the axis sits under it; a fixed
+     height here used to push that axis out of the card and onto the next one. */
+  height: auto;
   display: block;
   overflow: visible;
 }

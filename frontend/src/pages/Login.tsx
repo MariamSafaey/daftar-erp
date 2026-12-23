@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
-import { ArrowLeft, ArrowRight, KeyRound } from 'lucide-react'
-import { ApiError, api } from '../lib/api'
+import { KeyRound } from 'lucide-react'
+import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import { Field, Input } from '../ui/primitives'
@@ -10,7 +10,6 @@ import BlurText from '../ui/motion/BlurText'
 import LightRays from '../ui/motion/LightRays'
 import StarBorder from '../ui/motion/StarBorder'
 
-type Mode = 'signin' | 'forgot' | 'reset'
 
 /* A ledger line that draws itself, holds, then clears. The head dot rides the end of the stroke. */
 const ledger = 'M0,64 C34,64 44,34 74,34 C104,34 112,58 140,58 C168,58 176,22 206,22 C236,22 244,50 272,50 C300,50 308,30 338,30'
@@ -104,15 +103,12 @@ function Seal() {
 }
 
 export default function Login() {
-  const { t, lang, setLang, isRTL } = useI18n()
+  const { t, lang, setLang } = useI18n()
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [token, setToken] = useState('')
-  const [newPassword, setNewPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -141,28 +137,8 @@ export default function Login() {
     setNotice(null)
     setBusy(true)
     try {
-      if (mode === 'signin') {
-        await login(email.trim(), password)
-        navigate('/', { replace: true })
-        return
-      }
-      if (mode === 'forgot') {
-        const res = await api.post<{ accepted: boolean; resetToken: string | null }>('/auth/forgot-password', {
-          email: email.trim(),
-        })
-        if (res.resetToken) {
-          setToken(res.resetToken)
-          setMode('reset')
-          setNotice(t('auth.forgot.devnote'))
-        } else {
-          setNotice(lang === 'ar' ? 'لو الحساب موجود، الرمز اتبعت.' : 'If the account exists, a token was issued.')
-        }
-        return
-      }
-      await api.post('/auth/reset-password', { token: token.trim(), newPassword })
-      setMode('signin')
-      setPassword('')
-      setNotice(t('auth.forgot.done'))
+      await login(email.trim(), password)
+      navigate('/', { replace: true })
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) setError(t('auth.error.credentials'))
@@ -183,7 +159,6 @@ export default function Login() {
     setPassword('Admin123!')
   }
 
-  const Back = isRTL ? ArrowRight : ArrowLeft
   const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }
   const rise = {
     hidden: { opacity: 0, y: 16 },
@@ -271,51 +246,32 @@ export default function Login() {
           initial="hidden"
           animate="show"
         >
-          <motion.h2 variants={rise}>
-            {mode === 'signin' ? t('auth.signin.title') : mode === 'forgot' ? t('auth.forgot.title') : t('auth.forgot.apply')}
-          </motion.h2>
-          <motion.p variants={rise}>
-            {mode === 'signin' ? t('auth.signin.sub') : mode === 'forgot' ? t('auth.forgot.sub') : t('auth.forgot.devnote')}
-          </motion.p>
+          <motion.h2 variants={rise}>{t('auth.signin.title')}</motion.h2>
+          <motion.p variants={rise}>{t('auth.signin.sub')}</motion.p>
 
           <motion.div className="sign__fields" variants={rise}>
-            {mode !== 'reset' ? (
-              <>
-                <Field label={t('auth.email')}>
-                  <Input
-                    type="email"
-                    autoComplete="username"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    required
-                    dir="ltr"
-                  />
-                </Field>
-                {mode === 'signin' ? (
-                  <Field label={t('auth.password')}>
-                    <Input
-                      type="password"
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      required
-                      dir="ltr"
-                    />
-                  </Field>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <Field label={t('auth.forgot.token')}>
-                  <Input value={token} onChange={(e) => setToken(e.target.value)} dir="ltr" required />
-                </Field>
-                <Field label={t('auth.forgot.newpassword')}>
-                  <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} dir="ltr" required />
-                </Field>
-              </>
-            )}
+            <Field label={t('auth.email')}>
+              <Input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                required
+                dir="ltr"
+              />
+            </Field>
+            <Field label={t('auth.password')}>
+              <Input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                dir="ltr"
+              />
+            </Field>
           </motion.div>
 
           {error ? (
@@ -346,42 +302,25 @@ export default function Login() {
               glow={0.7}
               hover="brighten"
             >
-              {busy
-                ? t('auth.submitting')
-                : mode === 'signin'
-                  ? t('auth.submit')
-                  : mode === 'forgot'
-                    ? t('auth.forgot.send')
-                    : t('auth.forgot.apply')}
+              {busy ? t('auth.submitting') : t('auth.submit')}
             </StarBorder>
           </motion.div>
 
           <motion.div className="sign__meta" variants={rise}>
-            {mode === 'signin' ? (
-              <>
-                <button type="button" className="linkish" onClick={() => setMode('forgot')}>
-                  {t('auth.forgot')}
-                </button>
-                <span>{t('auth.foot')}</span>
-              </>
-            ) : (
-              <button type="button" className="linkish row gap-1" onClick={() => setMode('signin')}>
-                <Back size={13} />
-                {t('auth.back')}
-              </button>
-            )}
+            {/* There is no mail delivery in this system, so there is no self-service
+                reset to offer: an administrator sets the password. */}
+            <span>{t('auth.reset.by.admin')}</span>
+            <span>{t('auth.foot')}</span>
           </motion.div>
 
-          {mode === 'signin' ? (
-            <motion.div className="sign__hint" variants={rise}>
+          <motion.div className="sign__hint" variants={rise}>
               <KeyRound size={12} />
               <span>{t('auth.demo')}</span>
               <code>demo@erp.local</code>
               <button type="button" className="linkish" onClick={fillDemo}>
-                {t('auth.demo.fill')}
-              </button>
-            </motion.div>
-          ) : null}
+              {t('auth.demo.fill')}
+            </button>
+          </motion.div>
         </motion.form>
       </div>
     </div>

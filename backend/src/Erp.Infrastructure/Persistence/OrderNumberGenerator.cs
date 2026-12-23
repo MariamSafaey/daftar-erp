@@ -38,6 +38,21 @@ public class OrderNumberGenerator : IOrderNumberGenerator
         _logger = logger;
     }
 
+    /// <summary>
+    /// Moves the in-process counter forward after data was seeded with numbers of its own, so the first order
+    /// created afterwards cannot reuse one. Only the providers without sequences need it; SQL Server is moved
+    /// with ALTER SEQUENCE by the seeder instead.
+    /// </summary>
+    public static void AdvanceLocalCounter(long to)
+    {
+        long current;
+        do
+        {
+            current = Interlocked.Read(ref _localCounter);
+            if (current >= to) return;
+        } while (Interlocked.CompareExchange(ref _localCounter, to, current) != current);
+    }
+
     public async Task<string> NextAsync(CancellationToken ct = default)
     {
         var prefix = $"ORD-{_clock.GetUtcNow():yyyyMM}-";

@@ -4,7 +4,7 @@ This is the API half of Daftar ERP. The project overview, the screenshots and th
 
 A single-tenant ERP API for a company that runs branches, warehouses, staff, a catalogue, stock, sales, payments and approvals. ASP.NET Core 9, Clean Architecture, SQL Server, Redis, RabbitMQ, SignalR and Hangfire.
 
-![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-298%20methods-2ea44f)
+![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4) ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927) ![Redis](https://img.shields.io/badge/Redis-7-DC382D) ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-3-FF6600) ![Tests](https://img.shields.io/badge/tests-302%20methods-2ea44f)
 
 ## What it does
 
@@ -71,6 +71,32 @@ dotnet run --project src/Erp.Api
 Development seeds an administrator: **admin@erp.local / ChangeMe-Development-Only-1** — development only, change it before
 this runs anywhere real. Outside Development the first administrator is created by the one-time bootstrap
 step below, never from a password in this repository.
+
+### The demo company's month
+
+`Seed:DemoData` seeds more than a catalogue: it fills the demo company with a month of trading, so the
+dashboard, the reports and the approvals board have something real to draw instead of one afternoon of
+orders. Orders are spread over the last 30 days with a weekday shape (busy days, quiet days, weekends that
+barely move), a mix of statuses, payments that land after the goods, stock movements that explain the stock
+on hand, and a set of approval requests: some waiting on a branch manager or the general manager, some
+already approved or rejected.
+
+The generator is seeded with a constant, so every clone, container and demo deployment gets the same month.
+Two settings control it:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `Seed:DemoHistoryDays` | 30 | How far back the month reaches. |
+| `Seed:DemoReset` | false | Deletes the demo company's trading data (orders, lines, payments, stock movements, approval requests) and rebuilds it. Accounts, roles, branches, warehouses, customers, products and stock on hand are not touched. |
+
+```bash
+# Rebuild the demo month in place, then start normally again
+Seed__DemoReset=true dotnet run --project src/Erp.Api
+```
+
+In Development the same step creates the demo staff the history needs, linked to the seeded employees: a
+branch manager, a warehouse keeper and a salesperson, plus the read-only `demo@erp.local` account. It never
+creates an account that already exists, so a deployment's own accounts and passwords are left alone.
 
 ### Full stack: SQL Server, Redis, RabbitMQ, API
 
@@ -149,7 +175,7 @@ dotnet ef database update --project src/Erp.Infrastructure --startup-project src
 dotnet test
 ```
 
-298 test methods (360 cases with theory data), no external services needed:
+302 test methods (364 cases with theory data), no external services needed:
 
 | Suite | What it covers |
 |---|---|

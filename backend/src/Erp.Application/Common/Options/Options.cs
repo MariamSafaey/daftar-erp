@@ -89,6 +89,19 @@ public class SeedOptions
     public string AdminPassword { get; set; } = "ChangeMe-Development-Only-1";
     public string AdminFullName { get; set; } = "System Administrator";
     public bool DemoData { get; set; } = true;
+
+    /// <summary>
+    /// How many days of trading history the demo company gets. The orders are spread over this window with a
+    /// weekday shape, so the dashboard charts and the reports have something to draw.
+    /// </summary>
+    public int DemoHistoryDays { get; set; } = 30;
+
+    /// <summary>
+    /// Replaces the demo company's trading data (orders, lines, payments, stock movements, approval requests)
+    /// and reseeds it. Off by default: it deletes rows. Accounts, roles, branches, customers, products and
+    /// stock on hand are not touched, and it is refused outside Development unless asked for explicitly.
+    /// </summary>
+    public bool DemoReset { get; set; } = false;
 }
 
 public class HangfireOptions

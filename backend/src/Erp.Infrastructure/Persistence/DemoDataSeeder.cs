@@ -1,3 +1,4 @@
+using Erp.Application.Common.Interfaces;
 using Erp.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -8,6 +9,18 @@ namespace Erp.Infrastructure.Persistence;
 public static class DemoDataSeeder
 {
     public static async Task SeedAsync(AppDbContext db, ILogger logger, CancellationToken ct = default)
+        => await SeedAsync(db, logger, createDemoAccounts: false, passwordHasher: null, ct);
+
+    /// <summary>
+    /// <paramref name="createDemoAccounts"/> is on only in Development: it creates the handful of demo staff
+    /// accounts the demo history needs (a salesperson, a branch manager, a warehouse keeper and the read-only
+    /// demo account), linked to the seeded employees so their branch comes from the employee record exactly as
+    /// it does for a real account. It never touches an account that already exists, so a deployment's own
+    /// accounts and passwords are left alone.
+    /// </summary>
+    public static async Task SeedAsync(
+        AppDbContext db, ILogger logger, bool createDemoAccounts, IPasswordHasher? passwordHasher,
+        CancellationToken ct = default)
     {
         if (await db.Branches.AnyAsync(ct)) return;
 
@@ -70,5 +83,57 @@ public static class DemoDataSeeder
 
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Seeded demo data: {Branches} branches, {Products} products", 2, products.Count);
+
+        if (createDemoAccounts && passwordHasher is not null)
+            await SeedDemoAccountsAsync(db, logger, passwordHasher, ct);
+    }
+
+    /// <summary>The demo staff, created once, with the development password the seeder already publishes.</summary>
+    private static async Task SeedDemoAccountsAsync(
+        AppDbContext db, ILogger logger, IPasswordHasher hasher, CancellationToken ct)
+    {
+        const string password = "ChangeMe-Development-Only-1";
+
+        var roles = await db.Roles.ToDictionaryAsync(r => r.Name, StringComparer.OrdinalIgnoreCase, ct);
+        if (roles.Count == 0) return;
+
+        var employees = await db.Employees.ToListAsync(ct);
+        var created = new List<string>();
+
+        async Task AddAsync(string email, string fullName, string roleName, string? employeeNumber)
+        {
+            if (await db.Users.AnyAsync(u => u.Email == email, ct)) return;
+            if (!roles.TryGetValue(roleName, out var role)) return;
+
+            var user = new User
+            {
+                Email = email,
+                FullName = fullName,
+                PasswordHash = hasher.Hash(password),
+                IsActive = true
+            };
+            user.UserRoles.Add(new UserRole { User = user, RoleId = role.Id, Role = role });
+            db.Users.Add(user);
+
+            var employee = employeeNumber is null
+                ? null
+                : employees.FirstOrDefault(e => e.EmployeeNumber == employeeNumber && e.UserId is null);
+            if (employee is not null) employee.UserId = user.Id;
+
+            created.Add(email);
+        }
+
+        // The employee records already exist with their branch, so the branch scope works from the first order.
+        await AddAsync("omar.fathy@erp.local", "Omar Fathy", "BranchManager", "EMP-001");
+        await AddAsync("mona.adel@erp.local", "Mona Adel", "WarehouseKeeper", "EMP-002");
+        await AddAsync("khaled.samir@erp.local", "Khaled Samir", "SalesAgent", "EMP-003");
+        await AddAsync("demo@erp.local", "Demo User", "Auditor", null);
+
+        if (created.Count > 0)
+        {
+            await db.SaveChangesAsync(ct);
+            logger.LogInformation("Seeded {Count} demo accounts for local development: {Emails}",
+                created.Count, string.Join(", ", created));
+        }
     }
 }

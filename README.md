@@ -357,7 +357,7 @@ The approval thresholds (`Approvals:StockAdjustmentThreshold`, `Approvals:Discou
 
 ## Tests
 
-The suite lives in `backend/tests/Erp.UnitTests`: 298 test methods, 360 cases with theory data, and no external services needed.
+The suite lives in `backend/tests/Erp.UnitTests`: 302 test methods, 364 cases with theory data, and no external services needed.
 
 | Suite | What it covers |
 |---|---|

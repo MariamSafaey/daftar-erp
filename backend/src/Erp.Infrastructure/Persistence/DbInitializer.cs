@@ -43,7 +43,27 @@ public static class DbInitializer
         await SeedIdentityAsync(provider, db, seed, logger, ct);
 
         if (seed.DemoData)
-            await DemoDataSeeder.SeedAsync(db, logger, ct);
+        {
+            var environment = provider.GetService<IHostEnvironment>();
+            var development = environment?.IsDevelopment() ?? false;
+
+            await DemoDataSeeder.SeedAsync(db, logger,
+                createDemoAccounts: development,
+                passwordHasher: provider.GetRequiredService<IPasswordHasher>(), ct);
+
+            // The demo company's month of trading: orders, payments, stock movements and the approvals they
+            // leave behind. Deterministic, so every clone shows the same business, and skipped entirely once
+            // orders exist unless Seed:DemoReset asks for a replacement. A failure here must not stop the API
+            // from starting: the demo is worth having, the application is not optional.
+            try
+            {
+                await DemoOrderHistorySeeder.SeedAsync(db, seed, logger, ct);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception, "Seeding the demo order history failed; the API will start without it");
+            }
+        }
 
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Database ready");
